@@ -239,7 +239,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e2b9c6fe806a3f409ad5866972df455, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Tideway.GameApp
+  m_EditorClassIdentifier: Tideway.Runtime::Tideway.GameApp
 --- !u!4 &1840281546
 Transform:
   m_ObjectHideFlags: 0

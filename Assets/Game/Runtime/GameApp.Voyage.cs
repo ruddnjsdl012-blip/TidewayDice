@@ -40,7 +40,7 @@ namespace Tideway
             ActionButton(_root, "rules", "게임 방법", x + 55, top + 174, 222, 53, () => Show(Overlay.Rules), Tone.Quiet, 20, Mark.Info);
             ActionButton(_root, "log", "항해 일지", x + 293, top + 174, 222, 53, () => Show(Overlay.Log), Tone.Quiet, 20, Mark.Log);
             Icon(_root, Mark.Diamond, 68, 836, 16, Gold);
-            Label(_root, _book.Recovered ? "이전 항해를 불러오지 못했습니다. 새 항해를 시작하세요." :
+            Label(_root, _book.Recovered ? "일부 기록이 손상되어 복구 가능한 항해만 불러왔습니다." :
                 "가상 칩 전용     /     구매 및 환전 불가", 98, 824, 650, 39, 17, Fog, Left);
             Label(_root, _book.wins > 0 ? $"최고 기록   {_book.best}점      ·      완주   {_book.wins}회" :
                 "T I D E W A Y     /     V O L .   0 1", 918, 822, 616, 42, 18, Gold, Right, Face.Bold);

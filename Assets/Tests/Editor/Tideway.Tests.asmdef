@@ -1,7 +1,8 @@
 {
     "name": "Tideway.Tests",
     "references": [
-        "Tideway.Core"
+        "Tideway.Core",
+        "Tideway.Runtime"
     ],
     "includePlatforms": [
         "Editor"

@@ -11,7 +11,7 @@ namespace Tideway
     public sealed class Passage
     {
         public Logbook log;
-        public int chips, points, ports, rolls, rating;
+        public int serial, chips, points, ports, rolls, rating;
         public bool arrived;
     }
 
@@ -29,34 +29,75 @@ namespace Tideway
 
         public static PlayerJournal Load(TableRules rules, bool isolated)
         {
-            var empty = new PlayerJournal { version = rules.revision, Isolated = isolated };
-            if (isolated || !PlayerPrefs.HasKey(Key)) return empty;
+            if (isolated || !PlayerPrefs.HasKey(Key))
+                return new PlayerJournal { version = rules.revision, Isolated = isolated };
+            return Decode(rules, PlayerPrefs.GetString(Key));
+        }
+
+        // 기록 한 건이 깨져도 같은 기기에서 진행 중인 다른 항해를 버리지 않는다.
+        // 테스트도 PlayerPrefs에 손대지 않고 실제 직렬화 형식을 왕복할 수 있다.
+        public static PlayerJournal Decode(TableRules rules, string json)
+        {
+            PlayerJournal profile;
             try
             {
-                var profile = JsonUtility.FromJson<PlayerJournal>(PlayerPrefs.GetString(Key));
-                if (profile == null || profile.version != rules.revision || profile.records == null ||
-                    profile.records.Count > 12) throw new ArgumentException("기록 형식 오류");
-                profile.records.RemoveAll(p => p == null || p.log == null || p.log.seed == 0);
-                if (profile.pending != null && profile.pending.seed != 0)
-                {
-                    try
-                    {
-                        if (Voyage.Restore(rules, profile.pending).Finished) profile.pending = null;
-                    }
-                    catch (Exception)
-                    {
-                        profile.pending = null;
-                        profile.Recovered = true;
-                    }
-                }
-                else profile.pending = null;
-                return profile;
+                profile = JsonUtility.FromJson<PlayerJournal>(json);
             }
-            catch (Exception)
+            catch (ArgumentException)
             {
-                empty.Recovered = true;
-                return empty;
+                profile = null;
             }
+            if (profile == null || profile.version != rules.revision || profile.records == null ||
+                profile.records.Count > 12 || profile.total < profile.records.Count ||
+                profile.wins < 0 || profile.wins > profile.total || profile.best < 0)
+                return new PlayerJournal { version = rules.revision, Recovered = true };
+
+            for (int i = profile.records.Count - 1; i >= 0; --i)
+            {
+                var row = profile.records[i];
+                var result = TryReplay(rules, row?.log);
+                if (result == null || !result.Finished)
+                {
+                    profile.records.RemoveAt(i);
+                    profile.Recovered = true;
+                    continue;
+                }
+
+                // 이전 버전의 일지에는 항해 번호가 없을 수 있다.
+                if (row.serial <= 0 || row.serial > profile.total) row.serial = profile.total - i;
+                bool arrived = result.Phase == Phase.Arrived;
+                if (row.arrived != arrived || row.ports != result.Completed || row.rolls != result.Turns.Count ||
+                    row.points != result.Score || row.chips != result.Chips || row.rating < 0 || row.rating > 5)
+                {
+                    row.arrived = arrived;
+                    row.ports = result.Completed;
+                    row.rolls = result.Turns.Count;
+                    row.points = result.Score;
+                    row.chips = result.Chips;
+                    if (row.rating < 0 || row.rating > 5) row.rating = 0;
+                    profile.Recovered = true;
+                }
+            }
+
+            // JsonUtility는 null인 직렬화 클래스에 기본값을 채워 읽을 수도 있다.
+            if (profile.pending == null || profile.pending.seed == 0) profile.pending = null;
+            else
+            {
+                var result = TryReplay(rules, profile.pending);
+                if (result == null || result.Finished)
+                {
+                    profile.pending = null;
+                    profile.Recovered = true;
+                }
+            }
+            return profile;
+        }
+
+        private static Voyage TryReplay(TableRules rules, Logbook log)
+        {
+            try { return Voyage.Restore(rules, log); }
+            catch (ArgumentException) { return null; }
+            catch (InvalidOperationException) { return null; }
         }
 
         public void Commit()
@@ -80,7 +121,7 @@ namespace Tideway
                 }
                 records.Insert(0, new Passage
                 {
-                    log = pending, points = game.Score, chips = game.Chips, ports = game.Completed,
+                    serial = total, log = pending, points = game.Score, chips = game.Chips, ports = game.Completed,
                     rolls = game.Turns.Count, arrived = success
                 });
                 if (records.Count > 12) records.RemoveAt(12);
@@ -98,7 +139,7 @@ namespace Tideway
                 var game = Voyage.Restore(rules, row.log);
                 foreach (Turn t in game.Turns)
                 {
-                    csv.Append($"{rules.revision},{total - i},{row.log.seed},{row.log.daily},{row.arrived}," +
+                    csv.Append($"{rules.revision},{row.serial},{row.log.seed},{row.log.daily},{row.arrived}," +
                         $"{row.rating},{t.PortIndex + 1},{t.Outer},{t.Number},{t.Red},{t.Left},{t.Right}," +
                         $"{t.Guess},{t.Stake},{Odds.Hits(t.Red, t.Guess)},{t.Correction},{t.Change},{t.Balance}\n");
                 }
