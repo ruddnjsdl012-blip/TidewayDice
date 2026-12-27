@@ -12,6 +12,12 @@
 
 ### 적용한 프롬프트
 
+#### [CompassDie.png](../Assets/Brand/CompassDie.png)
+
+앱 아이콘 전용. 본편에서는 메시와 셰이더가 실제 눈을 그린다.
+
+> Use case: logo-mark. Square 1:1 game icon artwork, full bleed no rounded frame. A single, large, rich red enamel rounded six-sided die in three quarter view, tilted with elegant dimensional brass glints, ivory circular pips: five on the top face, one on the broad front side, three on the other. Strong simplified graphic silhouette. Behind it, an eight point golden nautical compass rose extending left and right past the die and two small curling Art Deco sea waves at the bottom. The die is the dominant shape occupying about 65 percent width. Solid very dark petrol teal background to the edges, subtle gradient. Sumptuous 1930s transatlantic ocean liner travel poster, polished graphic vintage screenprint with clean flat shapes. Restrained gold, ivory, midnight teal and vermilion. Centered, readable at tiny taskbar icon size. NO letters, no logo text, no signature, no watermark, no lettering, no compass directions, no numbers, no additional dice.
+
 #### [Nightliner.png](../Assets/Resources/Art/Nightliner.png)
 
 출항 화면 왼쪽에 제목을 얹을 여백과 우측 선박, 밝은 달이 있는 시안.
