@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Tideway.Core;
 
-internal static class Program
+internal static partial class Program
 {
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true, WriteIndented = true };
     private static int _checks;
@@ -12,6 +12,8 @@ internal static class Program
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Console.OutputEncoding = Encoding.UTF8;
+        if (args.Length > 0 && args[0] == "--holdout")
+            return CompareHeldOut(args.Length > 1 ? args[1] : "LocalOnly/holdout");
         var settings = args.Length > 0 ? args[0] : "Assets/Resources/Rules/voyage.json";
         var rules = JsonSerializer.Deserialize<TableRules>(File.ReadAllText(settings), Json);
         rules.Validate();
