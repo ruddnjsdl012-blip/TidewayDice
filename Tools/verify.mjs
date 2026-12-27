@@ -1,6 +1,7 @@
 // Node 20+ / .NET 10. 의존성 설치와 시스템 설정 변경 없이 실행한다.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { summarize } from './feedback.mjs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,6 +26,8 @@ function contents(path) { return readFileSync(path, 'utf8').replaceAll('\r\n', '
 
 mkdirSync(out, { recursive: true })
 console.log('Reports', out)
+run(process.execPath, ['--test', 'Tools/feedback.test.mjs'])
+const expectedFeedback = JSON.parse(contents(join(root, 'Docs/QA/feedback.json')))
 run('dotnet', ['run', '--project', 'Tools/Lab', '-c', 'Release', '--',
   'Assets/Resources/Rules/voyage.json', '20000', join(out, 'lab')])
 for (const file of ['odds.csv', 'simulation.csv', 'checks.json']) {
@@ -41,7 +44,7 @@ if (!skip) {
   const report = contents(xml)
   const head = report.match(/<test-run [^>]+>/)?.[0] || ''
   const cases = Array.from(report.matchAll(/<test-case [^>]+>/g), m => m[0])
-  assert(head.includes('result="Passed"') && cases.length >= 16 &&
+  assert(head.includes('result="Passed"') && cases.length >= 21 &&
     cases.every(t => t.includes('result="Passed"')), 'Incomplete EditMode tests')
   summary.editMode = cases.map(t => t.match(/ name="([^"]+)"/)?.[1])
   console.log('EditMode passed', summary.editMode.length)
@@ -62,8 +65,16 @@ if (player) {
       '-force-d3d11', '-logFile', 'player.log'], cwd, 160000)
     const data = JSON.parse(contents(join(cwd, 'LocalOnly/PlayerQA/summary.json')))
     assert(data.isolated && data.errors === 0 && data.layout === 0 && data.screens >= 16 &&
-      data.clicks >= 160 && data.runs === 3 && data.end === 'Home' &&
+      data.clicks >= 160 && data.runs === 3 && data.wins === 2 && data.end === 'Home' &&
       data.width === +width && data.height === +height, 'Review player ' + size)
+    const dir = join(cwd, 'LocalOnly/PlayerQA')
+    const exports = readdirSync(dir).filter(name => /^tideway-.*\.csv$/.test(name))
+    assert(exports.length === 1, 'Expected one export')
+    const turns = contents(join(dir, exports[0]))
+    assert(turns === contents(join(root, 'Docs/QA/simulated-turns.csv')), 'Changed player turns')
+    const feedback = summarize(turns, 'qa')
+    assert(JSON.stringify(expectedFeedback) === JSON.stringify(feedback), 'Changed feedback statistics')
+    summary.feedback = feedback
     summary.player.push(data)
     console.log(size, data.clicks, 'clicks', data.screens, 'screens')
   }
