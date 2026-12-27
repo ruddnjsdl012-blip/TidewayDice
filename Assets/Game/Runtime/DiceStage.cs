@@ -107,8 +107,9 @@ namespace Tideway
                 float spin = (1 - t) * (1 - t);
                 float dir = i == 1 ? 1 : -1;
                 _dice[i].localRotation = Quaternion.Euler(680 * spin * dir, 420 * spin, 200 * spin * dir) * rest;
-                _dice[i].localPosition = new Vector3((i - 1) * 2.02f + .15f * dir * spin, .18f * h - .26f * spin, -h);
-                _dice[i].localScale = Vector3.one * (1.26f + .115f * h);
+                float laneOffset = i == 2 ? .22f * h + .14f * spin : 0;
+                _dice[i].localPosition = new Vector3((i - 1) * 2.02f + laneOffset, .16f * h - .16f * spin, -h);
+                _dice[i].localScale = Vector3.one * (1.26f + .04f * h);
                 if (_shadows[i]) _shadows[i].color = Alpha(Color.white, 1 - .6f * h);
             }
             if (!_target.IsCreated()) _target.Create();

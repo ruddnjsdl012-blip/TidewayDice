@@ -5,6 +5,8 @@ using System.IO;
 using Tideway.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using static Tideway.Look;
 
@@ -84,7 +86,7 @@ namespace Tideway
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             if (!EventSystem.current)
             {
-                var e = new GameObject("Input", typeof(EventSystem), typeof(StandaloneInputModule));
+                var e = new GameObject("Input", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 e.GetComponent<EventSystem>().sendNavigationEvents = false;
                 e.transform.SetParent(transform, false);
             }
@@ -107,23 +109,24 @@ namespace Tideway
                 }
                 return;
             }
-            if (!Ready || _isolated) return;
-            if (Input.GetKeyDown(KeyCode.Escape))
+            var keyboard = Keyboard.current;
+            if (!Ready || _isolated || keyboard == null) return;
+            if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (_overlay != Overlay.None) Close();
                 else Show(Overlay.Options);
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.F1)) { Tap(_overlay == Overlay.Rules ? "close" : "rules"); return; }
-            if (Input.GetKeyDown(KeyCode.Alpha1)) { Tap("choice0"); return; }
-            if (Input.GetKeyDown(KeyCode.Alpha2)) { Tap("choice1"); return; }
-            if (Input.GetKeyDown(KeyCode.Alpha3)) { Tap("choice2"); return; }
-            if (Input.GetKeyDown(KeyCode.Alpha4)) { Tap("choice3"); return; }
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) { Tap("stake" + Mathf.Max(0, _stakeIndex - 1)); return; }
-            if (Input.GetKeyDown(KeyCode.RightArrow)) { Tap("stake" + Mathf.Min(2, _stakeIndex + 1)); return; }
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Tap("primary");
-            if (Input.GetKeyDown(KeyCode.R)) Tap("steer");
+            if (keyboard.f1Key.wasPressedThisFrame) { Tap(_overlay == Overlay.Rules ? "close" : "rules"); return; }
+            if (keyboard.digit1Key.wasPressedThisFrame) { Tap("choice0"); return; }
+            if (keyboard.digit2Key.wasPressedThisFrame) { Tap("choice1"); return; }
+            if (keyboard.digit3Key.wasPressedThisFrame) { Tap("choice2"); return; }
+            if (keyboard.digit4Key.wasPressedThisFrame) { Tap("choice3"); return; }
+            if (keyboard.leftArrowKey.wasPressedThisFrame) { Tap("stake" + Mathf.Max(0, _stakeIndex - 1)); return; }
+            if (keyboard.rightArrowKey.wasPressedThisFrame) { Tap("stake" + Mathf.Min(2, _stakeIndex + 1)); return; }
+            if (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) Tap("primary");
+            if (keyboard.rKey.wasPressedThisFrame) Tap("steer");
         }
 
         private void Redraw()

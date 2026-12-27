@@ -25,7 +25,7 @@ namespace Tideway
                 string die = i == 0 ? "공개  " + _run.Red : !open ? _rolling ? "굴리는 중" : "미공개" :
                     "흰 눈  " + (i == 1 ? _run.Left : _run.Right);
                 Label(_root, die, 513 + 202 * i, 354, 170, 41, 20, i == 0 ? Coral : Pale, Mid, Face.Bold);
-                if (i < 2) Icon(_root, Mark.Cross, 682 + 202 * i, 246, 34, Brass);
+                if (i < 2 && !_rolling) Icon(_root, Mark.Cross, 682 + 202 * i, 246, 34, Brass);
             }
 
             if (!open)
@@ -177,7 +177,7 @@ namespace Tideway
                 if (active) Bind(chip, "stake" + i, () => { _stakeIndex = slot; Redraw(); });
             }
             Label(_root, $"{Bands[(int)_band]}   ·   {stake}칩 베팅", 550, 695, 430, 49, 25, Paper, Mid, Face.Bold);
-            Label(_root, $"적중  +{_run.Gain(_band, stake)}     /     실패  {Signed(-_run.Cost(stake))}",
+            Label(_root, $"순이익  +{_run.Gain(_band, stake)}     /     실패  {Signed(-_run.Cost(stake))}",
                 550, 743, 430, 42, 21, Fog);
             ActionButton(_root, "primary", "주사위 굴리기", 1025, 703, 440, 79, Roll, Tone.Gold, 27, Mark.Play,
                 true, false);

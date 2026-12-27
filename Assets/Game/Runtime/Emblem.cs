@@ -10,6 +10,7 @@ namespace Tideway
     }
 
     // 100 x 100 단위의 벡터 원화. 선, 원, 부채꼴을 UI 메시 한 장에 합친다.
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class Emblem : MaskableGraphic
     {
         public Mark Kind;

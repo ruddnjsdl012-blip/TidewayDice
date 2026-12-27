@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace Tideway
 {
     // 테이블 테두리는 텍스처를 늘리지 않고 모서리의 너비를 유지한다.
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class Deco : MaskableGraphic
     {
         public Color Bottom;

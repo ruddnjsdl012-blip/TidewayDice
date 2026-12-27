@@ -113,6 +113,8 @@ namespace Tideway
             while (!Ready) yield return null;
             yield return null;
             Canvas.ForceUpdateCanvases();
+            foreach (var g in _root.GetComponentsInChildren<Graphic>())
+                Check(g.TryGetComponent<CanvasRenderer>(out _), $"Missing renderer on {g.name}");
             foreach (var t in _root.GetComponentsInChildren<Text>())
             {
                 if (t.preferredWidth - t.rectTransform.rect.width > 3 || t.preferredHeight - t.rectTransform.rect.height > 5)
