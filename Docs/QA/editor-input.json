@@ -1,0 +1,52 @@
+[
+    {
+        "action":  "start",
+        "screen":  {
+                       "view":  "Home",
+                       "graphics":  49,
+                       "missing":  0,
+                       "width":  2560,
+                       "height":  1440
+                   }
+    },
+    {
+        "action":  "F1",
+        "screen":  {
+                       "view":  "Rules",
+                       "graphics":  82,
+                       "missing":  0,
+                       "width":  2560,
+                       "height":  1440
+                   }
+    },
+    {
+        "action":  "Escape",
+        "screen":  {
+                       "view":  "Home",
+                       "graphics":  49,
+                       "missing":  0,
+                       "width":  2560,
+                       "height":  1440
+                   }
+    },
+    {
+        "action":  "mouse",
+        "screen":  {
+                       "view":  "Rules",
+                       "graphics":  82,
+                       "missing":  0,
+                       "width":  2560,
+                       "height":  1440
+                   }
+    },
+    {
+        "action":  "Escape",
+        "screen":  {
+                       "view":  "Home",
+                       "graphics":  49,
+                       "missing":  0,
+                       "width":  2560,
+                       "height":  1440
+                   }
+    }
+]

@@ -1,0 +1,38 @@
+{
+    "revision": 2,
+    "start": 60,
+    "stakes": [
+        5,
+        10,
+        20
+    ],
+    "profit": [
+        1,
+        2,
+        1
+    ],
+    "outerTarget": 30,
+    "outerBonus": 3,
+    "outerPoints": 30,
+    "helm": 1,
+    "refund": 5,
+    "beacon": 15,
+    "heavy": 5,
+    "ports": [
+        {
+            "name": "월광 부두",
+            "goal": 95,
+            "turns": 6
+        },
+        {
+            "name": "산호 해협",
+            "goal": 145,
+            "turns": 6
+        },
+        {
+            "name": "오로라 만",
+            "goal": 215,
+            "turns": 6
+        }
+    ]
+}

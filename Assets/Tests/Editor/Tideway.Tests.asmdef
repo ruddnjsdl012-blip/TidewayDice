@@ -1,0 +1,14 @@
+{
+    "name": "Tideway.Tests",
+    "references": [
+        "Tideway.Core",
+        "Tideway.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false
+}

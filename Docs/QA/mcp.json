@@ -1,0 +1,10 @@
+{
+  "server": "unity-mcp",
+  "protocol": "2025-06-18",
+  "tools": [
+    "console_status",
+    "editor_status",
+    "scene_list_open"
+  ],
+  "scene": "Assets/Scenes/Table.unity"
+}

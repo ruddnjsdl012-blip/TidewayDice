@@ -1,0 +1,61 @@
+{
+  "runtime": "v26.14.0",
+  "rules": 2,
+  "balanceMatched": [
+    "odds.csv",
+    "simulation.csv",
+    "checks.json"
+  ],
+  "player": [
+    {
+      "width": 1600,
+      "height": 900,
+      "clicks": 166,
+      "screens": 16,
+      "errors": 0,
+      "layout": 0,
+      "runs": 3,
+      "wins": 2,
+      "end": "Home",
+      "isolated": true
+    },
+    {
+      "width": 1280,
+      "height": 960,
+      "clicks": 166,
+      "screens": 16,
+      "errors": 0,
+      "layout": 0,
+      "runs": 3,
+      "wins": 2,
+      "end": "Home",
+      "isolated": true
+    }
+  ],
+  "feedback": {
+    "source": "qa",
+    "revision": 2,
+    "runs": 3,
+    "arrived": 2,
+    "clearPct": 66.67,
+    "failedFirst": 1,
+    "turns": 30,
+    "meanTurns": 10,
+    "steered": 5,
+    "steerPct": 16.67,
+    "outerTurns": 14,
+    "choices": {
+      "Ebb": 16,
+      "Beacon": 9,
+      "Flood": 5
+    },
+    "answered": 1,
+    "difficulty1To5": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  }
+}

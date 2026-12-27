@@ -1,0 +1,26 @@
+{
+  "source": "qa",
+  "revision": 2,
+  "runs": 3,
+  "arrived": 2,
+  "clearPct": 66.67,
+  "failedFirst": 1,
+  "turns": 30,
+  "meanTurns": 10,
+  "steered": 5,
+  "steerPct": 16.67,
+  "outerTurns": 14,
+  "choices": {
+    "Ebb": 16,
+    "Beacon": 9,
+    "Flood": 5
+  },
+  "answered": 1,
+  "difficulty1To5": [
+    0,
+    0,
+    1,
+    0,
+    0
+  ]
+}

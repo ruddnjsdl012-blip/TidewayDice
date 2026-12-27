@@ -1,0 +1,8 @@
+{
+    "name": "Tideway.Runtime",
+    "references": [
+        "Tideway.Core",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ]
+}

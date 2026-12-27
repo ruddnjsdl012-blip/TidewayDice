@@ -1,0 +1,6 @@
+{
+    "name": "Tideway.Core",
+    "rootNamespace": "Tideway.Core",
+    "noEngineReferences": true,
+    "autoReferenced": true
+}
