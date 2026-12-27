@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "seedSource": "System.Random(287043), .NET 10",
+  "runsPerPolicy": 20000,
+  "checks": 84230,
+  "diceTriples": 216,
+  "replayRuns": 1024,
+  "policies": [
+    "FixedLow",
+    "ReadRed",
+    "Navigator",
+    "Offshore",
+    "Beacon",
+    "NoHelm"
+  ],
+  "status": "ok"
+}
