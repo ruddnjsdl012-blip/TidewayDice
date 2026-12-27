@@ -1,0 +1,90 @@
+{
+  "runtime": "v26.14.0",
+  "rules": 2,
+  "balanceMatched": [
+    "odds.csv",
+    "simulation.csv",
+    "checks.json"
+  ],
+  "player": [
+    {
+      "width": 1600,
+      "height": 900,
+      "clicks": 166,
+      "screens": 16,
+      "errors": 0,
+      "layout": 0,
+      "runs": 3,
+      "wins": 2,
+      "end": "Home",
+      "isolated": true
+    },
+    {
+      "width": 1280,
+      "height": 960,
+      "clicks": 166,
+      "screens": 16,
+      "errors": 0,
+      "layout": 0,
+      "runs": 3,
+      "wins": 2,
+      "end": "Home",
+      "isolated": true
+    }
+  ],
+  "editMode": [
+    "BrokenHistoryCannotBlockPendingRunOrOtherDetails",
+    "BrokenPendingDoesNotEraseHistory",
+    "InvalidJsonAndUnknownRevisionStartSafe",
+    "RetainTwelveRunsAndLifetimeCount",
+    "SerializedPendingRevealCanBeSettledOnce",
+    "BadSaveCannotInjectMoneyOrSkipCharts",
+    "ExactConditionalOdds(1,26,7,3)",
+    "ExactConditionalOdds(2,21,9,6)",
+    "ExactConditionalOdds(3,15,11,10)",
+    "ExactConditionalOdds(4,10,11,15)",
+    "ExactConditionalOdds(5,6,9,21)",
+    "ExactConditionalOdds(6,3,7,26)",
+    "InvalidRuleDataRejected",
+    "InvalidSteeringDoesNotConsumeTokenOrChangeEconomy",
+    "LastRollStillQualifiesAndGearCannotStack",
+    "NetOnlyRefundsFirstLossAtPort",
+    "RejectRepeatedAndUnaffordableCommands",
+    "SaveDuringRevealPreservesFacesAndNextRoll",
+    "SeedWithCorrectionUsesOnlyOneHelm",
+    "SteerOnlyAtBoundary",
+    "ZeroChipsEndsVoyageWithoutDebt"
+  ],
+  "build": {
+    "target": "Windows x64",
+    "bytes": 124650712,
+    "errors": 0,
+    "warnings": 0
+  },
+  "feedback": {
+    "source": "qa",
+    "revision": 2,
+    "runs": 3,
+    "arrived": 2,
+    "clearPct": 66.67,
+    "failedFirst": 1,
+    "turns": 30,
+    "meanTurns": 10,
+    "steered": 5,
+    "steerPct": 16.67,
+    "outerTurns": 14,
+    "choices": {
+      "Ebb": 16,
+      "Beacon": 9,
+      "Flood": 5
+    },
+    "answered": 1,
+    "difficulty1To5": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  }
+}
