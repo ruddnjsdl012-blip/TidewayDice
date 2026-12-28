@@ -36,3 +36,5 @@ sysinfo.txt
 crashlytics-build.properties
 /Assets/StreamingAssets/aa.meta
 /Assets/StreamingAssets/aa/
+
+__pycache__/
