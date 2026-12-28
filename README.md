@@ -1,5 +1,7 @@
 # Tideway Dice  ·  달빛 항로
 
+> **로컬 브라우저판**　이 브랜치에는 [연습 항해와 웹 빌드 방법](Docs/WEB.md)이 추가돼 있습니다. `Builds/TidewayDice-Web.html` 파일을 Chrome이나 Edge로 열면 됩니다. 아래의 공개 실행본과 포트폴리오는 Windows v1.0.0 기준입니다.
+
 **빨간 주사위 하나를 먼저 보고, 세 주사위의 합이 어디에 들어갈지 고르세요.** 한 칸 차이로 빗나갔다면 조타권을 지금 쓸지, 다음 판에 남겨 둘지 결정할 수 있습니다.
 
 [**Windows x64 다운로드**](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip)　·　[**48초 플레이 영상**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4)　·　[**포트폴리오 PDF**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/TidewayDice-Portfolio.pdf)　·　[**공고 36개 항목과 구현 근거**](Docs/EVIDENCE.md)

@@ -1,0 +1,51 @@
+{
+  "mode": "static",
+  "browser": "159.0.8154.59",
+  "screenshots": [
+    "01-practice",
+    "02-steer",
+    "03-outfit",
+    "04-arrival",
+    "05-journal",
+    "06-home",
+    "07-resume",
+    "08-restored"
+  ],
+  "save": true,
+  "touches": 0,
+  "clicks": 27,
+  "keys": 7,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "offline": false,
+  "journal": {
+    "source": "qa",
+    "revision": 2,
+    "runs": 1,
+    "arrived": 1,
+    "clearPct": 100,
+    "failedFirst": 0,
+    "turns": 10,
+    "meanTurns": 10,
+    "steered": 3,
+    "steerPct": 30,
+    "outerTurns": 0,
+    "choices": {
+      "Ebb": 6,
+      "Beacon": 3,
+      "Flood": 1
+    },
+    "answered": 0,
+    "difficulty1To5": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fullscreen": true,
+  "errors": 0
+}

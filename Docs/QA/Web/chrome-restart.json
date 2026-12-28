@@ -1,0 +1,20 @@
+{
+  "offline": true,
+  "launches": 3,
+  "browser": "159.0.8154.59",
+  "hiddenVsShown": {
+    "width": 1223,
+    "height": 588,
+    "changedChannels": 279056,
+    "maxDifference": 255
+  },
+  "beforeVsRestored": {
+    "width": 1223,
+    "height": 588,
+    "changedChannels": 20,
+    "maxDifference": 1
+  },
+  "settledOnce": true,
+  "turnAfterRestart": 1,
+  "errors": 0
+}

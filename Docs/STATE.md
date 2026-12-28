@@ -1,5 +1,13 @@
 # 작업 인계
 
+## 로컬 웹 검증
+
+- 브라우저 변경은 `feat/web-play`에서 관리한다. 공개 Windows v1.0.0과 분리하고 웹 빌드와 소스를 로컬에만 보관했다.
+- [브라우저판 사용법](WEB.md)에 일반 저장과 분리한 연습 항해, WebAssembly 빌드, 오프라인 검증 절차를 기록했다.
+- 웹 전용 연결부는 `GameApp.Browser.cs`와 `Assets/Plugins/WebGL/Tideway.jslib`다. 공통 일지 코드의 CSV 생성은 `BuildCsv` 한 곳에서 처리한다.
+- 로컬 브랜치의 EditMode 테스트 23개 중 2개는 연습 일지 격리와 CSV 내용 검증에 추가했다. 아래 공개판 테스트 이력은 v1.0.0 기준으로 유지한다.
+- [로컬 검사 결과](QA/Web/README.md)에 Chrome과 Edge 오프라인 완주, 브라우저 재실행 3회, 터치 모의 검사, Git 소스의 새 빌드 비교를 기록했다. 새 웹 빌드의 압축을 풀면 게임 데이터에서 Unity의 빌드 식별자만 다르다.
+
 ## v1.0.0 기준선
 
 - Unity 6000.3.22f1, Windows x64, 한국어, 가상 칩 전용. [Table](../Assets/Scenes/Table.unity)에서 시작한다. 최초 프로젝트와 분리한 저장소에서 `feat/voyage`로 작업했다.

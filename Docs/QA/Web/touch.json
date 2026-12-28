@@ -1,0 +1,22 @@
+{
+  "mode": "single-touch",
+  "browser": "159.0.8154.59",
+  "screenshots": [
+    "01-practice",
+    "02-steer",
+    "03-outfit",
+    "04-portrait",
+    "05-landscape"
+  ],
+  "save": null,
+  "touches": 2,
+  "clicks": 0,
+  "keys": 0,
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "offline": true,
+  "rotated": true,
+  "errors": 0
+}

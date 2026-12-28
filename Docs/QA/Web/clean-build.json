@@ -1,0 +1,36 @@
+{
+    "source":  "1873e729d510f196d7b6f89e2c3a2d6ccc088561",
+    "sourceFiles":  182,
+    "platform":  "WebGL",
+    "unity":  "6000.3.22f1",
+    "build":  "TIDEWAY_WEB_OK bytes=27239587 errors=0 warnings=0",
+    "package":  {
+                    "original":  {
+                                     "bytes":  39731990,
+                                     "sha256":  "b62ffcd2d79a24ac75329ba79fc00ae5275382abdd8fd509ae54af22f5e85fa4"
+                                 },
+                    "rebuilt":  {
+                                    "bytes":  39731990,
+                                    "sha256":  "083fa0e46a25a4b5c6af84b1242df38baeef5a8a827c1e04ac2f39c8d8046b44"
+                                },
+                    "samePage":  true,
+                    "files":  {
+                                  "loader":  {
+                                                 "bytes":  40317,
+                                                 "comparison":  "identical"
+                                             },
+                                  "framework":  {
+                                                    "bytes":  429954,
+                                                    "comparison":  "identical"
+                                                },
+                                  "wasm":  {
+                                               "bytes":  32424730,
+                                               "comparison":  "identical"
+                                           },
+                                  "data":  {
+                                               "bytes":  25117622,
+                                               "comparison":  "only-boot.config-build-guid"
+                                           }
+                              }
+                }
+}
