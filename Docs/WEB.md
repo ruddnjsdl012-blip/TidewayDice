@@ -1,6 +1,6 @@
 # 브라우저에서 달빛 항로 플레이하기
 
-로컬 브랜치 `feat/web-play`에 담긴 웹 빌드다. 공개된 v1.0.0은 Windows용이다. 이 브랜치의 내용과 웹 실행 파일은 외부에 게시하지 않았다.
+공개 주소는 https://ruddnjsdl012-blip.github.io/TidewayDice/ 이다. 아래는 HTML 파일 하나로 받아 오프라인에서 할 때의 설명이다.
 
 ## 첫 판을 바로 해 보기
 

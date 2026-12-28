@@ -1,16 +1,18 @@
 # Tideway Dice  ·  달빛 항로
 
-> **로컬 브라우저판**　이 브랜치에는 [연습 항해와 웹 빌드 방법](Docs/WEB.md)이 추가돼 있습니다. `Builds/TidewayDice-Web.html` 파일을 Chrome이나 Edge로 열면 됩니다. 아래의 공개 실행본과 포트폴리오는 Windows v1.0.0 기준입니다.
+### [브라우저에서 바로 플레이하기](https://ruddnjsdl012-blip.github.io/TidewayDice/)
 
-**빨간 주사위 하나를 먼저 보고, 세 주사위의 합이 어디에 들어갈지 고르세요.** 한 칸 차이로 빗나갔다면 조타권을 지금 쓸지, 다음 판에 남겨 둘지 결정할 수 있습니다.
+**빨간 주사위 하나를 먼저 보고, 세 주사위의 합이 어디에 들어갈지 고르세요.** 한 칸 차이로 빗나갔다면 조타권으로 합을 1만큼 바꿔 살릴 수 있습니다.
 
-[**Windows x64 다운로드**](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip)　·　[**48초 플레이 영상**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4)　·　[**포트폴리오 PDF**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/TidewayDice-Portfolio.pdf)　·　[**공고 36개 항목과 구현 근거**](Docs/EVIDENCE.md)
+[**Windows x64 다운로드 (v1.0.0, 화면 개선 전)**](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip)　·　[**48초 플레이 영상**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4)　·　[**포트폴리오 PDF**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/TidewayDice-Portfolio.pdf)
 
 [![달빛 항로의 주사위 테이블. 빨간 눈 3에서 등대 구간과 20칩을 고른 상태](Docs/Media/06-table.png)](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4)
 
 한국어 싱글플레이　/　Unity 6000.3.22f1　/　마우스와 키보드　/　오프라인　/　구매·환전이 없는 가상 칩 전용
 
-## 바로 플레이하기
+## 플레이 방법
+
+설치 없이 [웹 버전](https://ruddnjsdl012-blip.github.io/TidewayDice/)으로 할 수 있습니다. 연습 항해는 아래 첫 판과 같은 주사위로 시작합니다.
 
 [릴리스](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/tag/v1.0.0)의 Windows ZIP을 **폴더 전체로 압축 해제**하고 `TidewayDice.exe`를 실행하세요. Unity 설치나 계정은 필요 없습니다. Windows용 서명은 포함하지 않았습니다. [파일 크기와 SHA-256 확인](Docs/QA/package.json)
 
@@ -47,6 +49,18 @@
 
 조건부 선택이 등대 고정보다 3,908회 더 완주해 **19.54%p** 앞섰습니다. 조정에 쓰지 않은 별도 시드 2만 개에서도 격차가 19.455%p였습니다. 이때 등대 순이익만 초안대로 되돌리면 격차가 0.700%p로 줄어듭니다. 자동 정책의 결과이며 실제 사용자의 체감 난이도와 재미는 아직 측정하지 않았습니다. [실험 설계와 전후 데이터](Docs/Lab/README.md) · [별도 표본 결과](Docs/Lab/comparison.csv)
 
+## 계산해 보니 고민이 아니었던 선택
+
+처음 소개 글에는 "조타권을 다음 판에 남겨 둘지 결정한다"가 핵심 재미라고 적혀 있었습니다. 모든 경우를 따져 [정확한 완주 확률을 계산](Docs/Lab/exact.md)해 보니 사실이 아니었습니다.
+
+| 플레이 방식 | 완주 확률 |
+|---|---:|
+| 매번 최선으로 고름 | 65.03% |
+| 한 칸 빗나가면 무조건 조타 | 64.99% |
+| 항상 가장 큰 판돈 | 61.27% |
+
+조타권은 아낄 이유가 거의 없었고, 실제로 갈리는 선택은 구간과 판돈이었습니다. 그래서 소개 글을 고치고, v1.1에서는 조타권까지 쓴 확률과 결과별 보유 칩, 목표 달성 여부를 화면에 바로 보여 줍니다. 규칙 값은 그대로입니다. 조타권을 아낄 이유를 만들려고 후보 규칙 17가지도 계산했지만 바로 쓸 만한 안은 없었습니다.
+
 ## 제작과 검증 자료
 
 | 검토할 내용 | 바로 가기 |
@@ -56,9 +70,9 @@
 | AI 작업 환경과 시행착오 | [제작 과정](Docs/WORKFLOW.md) · [프로젝트 지침](AGENTS.md) · [검증 스킬](.agents/skills/tideway-check/SKILL.md) · [MCP](Tools/probe-unity.mjs) |
 | 원화, 효과음과 음악 | [생성 프롬프트·선별 기준·폰트 고지](Docs/ASSETS.md) · [사운드](Assets/Game/Runtime/SalonAudio.cs) |
 | 테스트 결과 | [프로젝트](Docs/QA/verified.json) · [새 복제본](Docs/QA/clean-checkout.json) · [압축 해제 후](Docs/QA/unpacked.json) · [입력 이력](Docs/QA/ui.csv) |
-| 피드백과 한계 | [사용자 테스트 설계](Docs/PLAYTEST.md) · [자동 생성 표본 분석](Docs/QA/feedback.json) · [공고 항목별 근거](Docs/EVIDENCE.md) |
+| 피드백과 한계 | [사용자 테스트 설계](Docs/PLAYTEST.md) · [자동 생성 표본 분석](Docs/QA/feedback.json) |
 
-Codex가 기획, 구현, 실험과 검증을 수행한 개인 프로젝트입니다. 내장 imagegen과 Sound로 게임용 그림과 사운드를 제작했습니다. 시연 영상은 Windows 플레이어에서 같은 항해를 자동 입력으로 재현한 화면입니다. 사람의 플레이테스트나 동료 리뷰 실적은 포함하지 않았습니다.
+저장소 주인은 주제(칩을 거는 1인용 주사위 게임)와 진행 방향, 공개 범위를 정하고 직접 플레이했습니다. 규칙 초안, 구현, 그림과 소리, 자동 실험은 Codex로 만들었고, v1.1의 확률 계산과 화면 수정은 Claude Code로 했습니다. 시연 영상은 Windows 플레이어에서 같은 항해를 자동 입력으로 재현한 화면입니다. 다른 사람의 플레이 테스트는 아직 하지 않았습니다.
 
 ## 소스 열기와 재현
 
@@ -80,4 +94,4 @@ node Tools/verify.mjs --player
 dotnet run --project Tools/Pack -c Release
 ```
 
-Unity EditMode **21개**, 기록 분석 **4개**, 주사위 조합 **216개**를 확인했습니다. 1600×900과 1280×960에서 각각 포인터 입력 166회, 화면 캡처 16개, 완주 2회와 실패 1회를 재현했습니다. [검증 환경과 영상·PDF 생성법](Docs/WORKFLOW.md)
+Unity EditMode **23개**, 기록 분석 **4개**, 주사위 조합 **216개**를 확인했습니다. 1600×900과 1280×960에서 각각 포인터 입력 166회, 화면 캡처 16개, 완주 2회와 실패 1회를 재현했습니다. [검증 환경과 영상·PDF 생성법](Docs/WORKFLOW.md)

@@ -17,7 +17,7 @@ media = docs / 'Media'
 target = docs / 'TidewayDice-Portfolio.pdf'
 repo = 'https://github.com/ruddnjsdl012-blip/TidewayDice'
 tree = repo + '/blob/main/'
-release = repo + '/releases/tag/v1.0.0'
+play = 'https://ruddnjsdl012-blip.github.io/TidewayDice/'
 movie = 'https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4'
 for key, name in [('body', 'IBMPlexSansKR-Medium'), ('bold', 'IBMPlexSansKR-Bold'), ('display', 'Limelight-Regular')]:
     pdfmetrics.registerFont(TTFont(key, str(res / 'Fonts' / (name + '.ttf'))))
@@ -98,7 +98,7 @@ text(44,276,'달빛 항로',27,white,'bold')
 lineblock(45,313,['첫 눈을 보고 주사위 세 개의 합을 예측한다.', '한정된 조타권으로 세 항구를 지나는 1인용 게임.'],
           white,15.2,23,'body',355)
 box(0,466,W,74,night)
-link(44,509,'Windows 게임 다운로드',release,True)
+link(44,509,'브라우저에서 플레이',play,True)
 link(238,509,'48초 플레이 영상',movie,True)
 link(394,509,'소스와 검증 기록',repo,True)
 text(916,509,'AI 활용 게임 기획과 개발     /     01',12,mist,'bold','r')
@@ -110,7 +110,7 @@ text(44,469,'Windows 실행 화면    /    빨간 눈 3, 등대 선택, 판돈 2
 for j,(head,body) in enumerate([
     ('관찰할 정보가 있어야 한다',['한 개를 공개하고 한 개만 더 굴리면','어떤 구간은 처음부터 나올 수 없다.','두 개를 굴려 세 구간의 가능성을 남겼다.']),
     ('남은 기회와 판돈을 저울질한다',['시작 자금은 60칩이다. 항구마다 여섯 판','안에 목표에 닿아야 한다. 외항에서는','더 높은 목표와 추가 보상이 기다린다.']),
-    ('실패 직전에 한 번 더 결정한다',['합계가 한 칸 빗나가면 조타권을 쓸 수 있다.','다음 판을 위해 아껴 둘지, 지금 결과를','바꿀지 정한다. 입항하면 새 장비를 고른다.'])
+    ('한 칸 차이는 되돌릴 수 있다',['합계가 한 칸 빗나가면 조타권으로 살린다.','계산해 보니 아낄 이유는 거의 없어, 카드에','조타까지 포함한 확률을 함께 표시했다.'])
 ]):
     y=151+114*j
     text(625,y,'0'+str(j+1),16,brass,'display')
@@ -205,7 +205,7 @@ lineblock(477,360,['두 해상도에서 각각 3회 항해와 16개 화면을 �
 text(477,423,'확인 범위',14.8,teal,'bold')
 lineblock(477,445,['AI 에이전트가 구현과 자동 검증을 수행한 사례다. 외부 플레이어의','난이도 평가와 재미에 대한 판단은 후속 사용자 테스트 과제다.'],faded,12.7,18,'body',436)
 foot('빌드와 테스트 요약',tree+'Docs/QA/verified.json')
-link(229,517,'공고 항목별 근거',tree+'Docs/EVIDENCE.md')
+link(229,517,'정확한 확률 계산',tree+'Docs/Lab/exact.md')
 link(413,517,'GitHub 저장소',repo)
 c.save()
 print(target)

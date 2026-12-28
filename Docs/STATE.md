@@ -1,8 +1,15 @@
 # 작업 인계
 
-## 로컬 웹 검증
+## v1.1.0 (2026-12-28)
 
-- 브라우저 변경은 `feat/web-play`에서 관리한다. 공개 Windows v1.0.0과 분리하고 웹 빌드와 소스를 로컬에만 보관했다.
+- 웹 버전을 `gh-pages` 브랜치로 공개했다. 주소는 https://ruddnjsdl012-blip.github.io/TidewayDice/ 이다. 다시 올릴 때는 웹 빌드, `node Tools/web-package.mjs`, 브라우저 검사 순서로 확인한 뒤 `Builds/Web`을 올린다.
+- 규칙 값과 규칙 버전은 그대로다. 구간 카드에 조타권을 쓴 확률을 막대와 숫자로 넣고, 판돈과 조타 선택 옆에 결과별 보유 칩과 목표 달성 여부를 넣었다.
+- [정확한 확률 계산](Lab/exact.md)에서 조타권을 아끼는 선택이 거의 의미 없다는 것을 확인해 소개 문장을 고쳤다. 규칙을 바꾸려면 이 문서의 후보 비교부터 본다.
+- Windows 배포본은 아직 v1.0.0이다.
+
+## 웹 검증
+
+- 브라우저 변경은 `feat/web-play`에서 관리한다. 공개 Windows v1.0.0과 분리해 만들었고 v1.1.0에서 main에 합쳤다.
 - [브라우저판 사용법](WEB.md)에 일반 저장과 분리한 연습 항해, WebAssembly 빌드, 오프라인 검증 절차를 기록했다.
 - 웹 전용 연결부는 `GameApp.Browser.cs`와 `Assets/Plugins/WebGL/Tideway.jslib`다. 공통 일지 코드의 CSV 생성은 `BuildCsv` 한 곳에서 처리한다.
 - 로컬 브랜치의 EditMode 테스트 23개 중 2개는 연습 일지 격리와 CSV 내용 검증에 추가했다. 아래 공개판 테스트 이력은 v1.0.0 기준으로 유지한다.

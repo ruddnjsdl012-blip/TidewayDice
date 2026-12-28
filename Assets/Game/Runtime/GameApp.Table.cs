@@ -52,7 +52,9 @@ namespace Tideway
                 string confirm = _run.Hit ? $"+{gain}칩 받기" : $"{Signed(net)}칩 정산";
                 if (adjustment != 0)
                 {
-                    Label(_root, $"조타권 1개 사용 시    합계 {_run.Sum}  →  {_run.Sum + adjustment}    ·    {Bands[(int)_band]} 적중",
+                    // 두 선택 뒤의 보유 칩을 나란히 보여 줘서 암산 없이 고르게 한다.
+                    Label(_root, $"조타하면 합계 {_run.Sum}  →  {_run.Sum + adjustment}    ·    {Bands[(int)_band]} 적중\n" +
+                        $"조타 후 {After(gain)}      /      정산 후 {After(-cost)}",
                         116, 699, 657, 92, 22, Paper, Left);
                     ActionButton(_root, "primary", confirm, 779, 706, 252, 77, () => Settle(false), Tone.Dark, 24, null, true, false);
                     ActionButton(_root, "steer", $"조타   {Signed(adjustment)}     +{gain}칩", 1053, 706, 420, 77,
@@ -69,10 +71,16 @@ namespace Tideway
                 }
             }
             else Label(_root, "·      ·      ·", 400, 706, 800, 77, 38, Gold);
-            string hint = reveal ? (_run.Correction != 0 && open ? "R  조타권 사용       /       Space  조타권을 아끼고 정산" :
+            string hint = reveal ? (_run.Correction != 0 && open ? "R  조타권 사용       /       Space  조타 없이 정산" :
                 "결과는 공개한 눈까지 포함한 세 주사위의 합입니다.") :
                 "1 · 2 · 3  구간 선택       /       좌우 방향키  판돈 변경       /       Space  굴리기";
             BottomNote(hint);
+        }
+
+        private string After(int change)
+        {
+            int chips = _run.Chips + change;
+            return $"{chips}칩" + (chips >= _run.Target ? " (목표 달성)" : "");
         }
 
         private void DrawBalance()
@@ -149,9 +157,14 @@ namespace Tideway
             int hits = Odds.Hits(_run.Red, band);
             Label(card, Percent(hits), 31, 94, 186, 53, 33, Paper, Left, Face.Bold);
             Label(card, $"+{_run.Gain(band, stake)}칩", 225, 94, 188, 53, 30, Gold, Right, Face.Bold);
-            string detail = $"{hits}/36" + (_run.Helms > 0 ? $"   ·   조타로 {Odds.Saves(_run.Red, band)}가지 추가" : "   ·   기본 확률");
-            Label(card, detail, 32, 139, 292, 35, 17, Fog, Left);
-            Label(card, answer && !selected ? "결과" : selected ? "선택" : "적중 시", 326, 139, 87, 35,
+            // 막대 전체가 36가지다. 진한 부분은 바로 적중, 금색은 조타로 살릴 수 있는 경우다.
+            int covered = hits + (_run.Helms > 0 ? Odds.Saves(_run.Red, band) : 0);
+            Panel(card, 32, 141, 382, 7, C(0x001C24));
+            Panel(card, 32, 141, 382 * covered / 36f, 7, Alpha(Gold, .5f));
+            Panel(card, 32, 141, 382 * hits / 36f, 7, tint);
+            Label(card, covered > hits ? $"조타권을 쓰면  {Percent(covered)}" : $"{hits}/36", 32, 149, 292, 32, 18,
+                covered > hits ? Pale : Fog, Left, Face.Bold);
+            Label(card, answer && !selected ? "결과" : selected ? "선택" : "적중 시", 326, 149, 87, 32,
                 17, selected ? Gold : answer ? Mint : Fog, Right, Face.Bold);
             if (!reveal) Bind(card, "choice" + i, () => { _band = band; Redraw(); });
         }
@@ -177,8 +190,8 @@ namespace Tideway
                 if (active) Bind(chip, "stake" + i, () => { _stakeIndex = slot; Redraw(); });
             }
             Label(_root, $"{Bands[(int)_band]}   ·   {stake}칩 베팅", 550, 695, 430, 49, 25, Paper, Mid, Face.Bold);
-            Label(_root, $"순이익  +{_run.Gain(_band, stake)}     /     실패  {Signed(-_run.Cost(stake))}",
-                550, 743, 430, 42, 21, Fog);
+            Label(_root, $"적중  {After(_run.Gain(_band, stake))}     /     실패  {After(-_run.Cost(stake))}",
+                540, 743, 450, 42, 21, Pale);
             ActionButton(_root, "primary", "주사위 굴리기", 1025, 703, 440, 79, Roll, Tone.Gold, 27, Mark.Play,
                 true, false);
         }

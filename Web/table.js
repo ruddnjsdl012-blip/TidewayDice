@@ -110,7 +110,7 @@
       dataUrl: await urlFor('data', 'application/octet-stream'),
       frameworkUrl: await urlFor('framework', 'text/javascript'),
       codeUrl: await urlFor('wasm', 'application/wasm'),
-      companyName: 'Tideway', productName: 'Tideway Dice', productVersion: '1.0.0',
+      companyName: 'Tideway', productName: 'Tideway Dice', productVersion: '1.1.0',
       streamingAssetsUrl: 'StreamingAssets', devicePixelRatio: ratio, autoSyncPersistentDataPath: true,
       showBanner: (message, type) => {
         if (type === 'error') fail(message)
