@@ -111,6 +111,41 @@ namespace Tideway.Tests
         }
 
         [Test]
+        public void BrowserCsvContainsOnlySettledJourneysAndOneHeader()
+        {
+            AddPassage(7);
+            _journal.records[0].rating = 4;
+            _journal.Checkpoint(AtReveal());
+            var text = _journal.BuildCsv(_rules);
+            var rows = text.TrimEnd().Split('\n');
+            Assert.AreEqual(1 + _journal.records[0].rolls, rows.Length);
+            StringAssert.StartsWith("revision,run,seed,daily,arrived,rating,", rows[0]);
+            for (int i = 1; i < rows.Length; ++i)
+            {
+                var fields = rows[i].Split(',');
+                Assert.AreEqual(18, fields.Length);
+                Assert.AreEqual("7", fields[2]);
+                Assert.AreEqual("4", fields[5]);
+            }
+            StringAssert.DoesNotContain(",287054,", text);
+        }
+
+        [Test]
+        public void TemporaryPracticeDoesNotConsumeRegularCheckpoint()
+        {
+            _journal.Checkpoint(AtReveal());
+            var snapshot = JsonUtility.ToJson(_journal);
+            var practice = PlayerJournal.Load(_rules, true);
+            var run = AtReveal();
+            run.Settle(true);
+            practice.Checkpoint(run);
+            Assert.AreEqual(100, Voyage.Restore(_rules, practice.pending).Chips);
+            Assert.AreEqual(60, Voyage.Restore(_rules, _journal.pending).Chips);
+            Assert.AreEqual(snapshot, JsonUtility.ToJson(_journal));
+            Assert.IsTrue(practice.Isolated);
+        }
+
+        [Test]
         public void InvalidJsonAndUnknownRevisionStartSafe()
         {
             _journal.version++;

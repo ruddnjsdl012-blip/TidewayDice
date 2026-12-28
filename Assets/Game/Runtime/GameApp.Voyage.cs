@@ -174,7 +174,8 @@ namespace Tideway
                 Label(card, vals[i], 466 + 214 * i, 76, 184, 68, 44, Gold, Mid, Face.Display);
             }
             Line(card, 480, 156, 609);
-            Label(card, result.rating == 0 ? "이번 항해의 난이도는 어땠나요?" : "이 기기에 난이도 의견을 저장했습니다.",
+            Label(card, result.rating == 0 ? "이번 항해의 난이도는 어땠나요?" :
+                _practice ? "연습 중에만 난이도 의견을 보관합니다." : "이 기기에 난이도 의견을 저장했습니다.",
                 463, 173, 642, 42, 22, Paper, Mid, Face.Bold);
             for (int i = 1; i <= 5; ++i)
             {

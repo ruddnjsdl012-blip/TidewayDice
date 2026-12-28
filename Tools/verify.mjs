@@ -37,14 +37,14 @@ for (const file of ['odds.csv', 'simulation.csv', 'checks.json']) {
 if (!skip) {
   assert(!existsSync(join(root, 'Temp/UnityLockfile')), 'Open project. Run --skip-editor or use a closed copy')
   assert(existsSync(editor), 'Set UNITY_EDITOR to the 6000.3.22f1 executable')
-  const batch = ['-batchmode', '-nographics', '-projectPath', root]
+  const batch = ['-batchmode', '-nographics', '-projectPath', root, '-buildTarget', 'Win64']
   const xml = join(out, 'tests.xml')
   run(editor, [...batch, '-runTests', '-testPlatform', 'EditMode', '-assemblyNames', 'Tideway.Tests',
     '-testResults', xml, '-logFile', join(out, 'editor.log')])
   const report = contents(xml)
   const head = report.match(/<test-run [^>]+>/)?.[0] || ''
   const cases = Array.from(report.matchAll(/<test-case [^>]+>/g), m => m[0])
-  assert(head.includes('result="Passed"') && cases.length >= 21 &&
+  assert(head.includes('result="Passed"') && cases.length >= 23 &&
     cases.every(t => t.includes('result="Passed"')), 'Incomplete EditMode tests')
   summary.editMode = cases.map(t => t.match(/ name="([^"]+)"/)?.[1])
   console.log('EditMode passed', summary.editMode.length)

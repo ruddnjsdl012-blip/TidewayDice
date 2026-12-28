@@ -40,10 +40,15 @@ namespace Tideway
                     }, enabled ? Tone.Aqua : Tone.Quiet, 21);
             }
             Rule(p, 57, 393, 576);
-            Label(p, _home ? "오늘의 항해는 한국 시각 자정에 바뀝니다." :
+            Label(p, _practice ? "연습 중입니다. 새로고침하면 초기화됩니다." :
+                _home ? "오늘의 항해는 한국 시각 자정에 바뀝니다." :
                 _run.Finished ? "항해 결과를 일지에서 다시 볼 수 있습니다." : "진행 상황은 선택할 때마다 자동 저장됩니다.",
                 37, 409, 616, 46, 20, Fog);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (_home) ActionButton(p, "how", "게임 방법", 54, 478, 277, 69, () => Show(Overlay.Rules), Tone.Dark);
+#else
             if (_home) ActionButton(p, "quit", "게임 종료", 54, 478, 277, 69, () => Show(Overlay.Exit), Tone.Dark);
+#endif
             else ActionButton(p, "home", "출항 화면", 54, 478, 277, 69, Home, Tone.Dark);
             ActionButton(p, "primary", "돌아가기", 350, 478, 282, 69, Close, Tone.Gold);
             Label(p, "TIDEWAY DICE     /     " + Application.version, 35, 568, 620, 38, 16, Brass, Mid, Face.Bold);
@@ -133,8 +138,10 @@ namespace Tideway
             }
             if (size > 6) ActionButton(p, "flip", _logPage == 0 ? "이전 기록" : "최근 기록", 49, 626, 190, 56,
                 () => { _logPage = 1 - _logPage; Redraw(); }, Tone.Quiet, 20);
-            if (size > 0) ActionButton(p, "export", "CSV 저장 및 경로 복사", 664, 626, 324, 56, Export, Tone.Dark, 20);
-            Label(p, string.IsNullOrEmpty(_exportInfo) ? "기록을 선택하면 매 판의 결과를 볼 수 있습니다. 이 기기에만 저장됩니다." : _exportInfo,
+            if (size > 0) ActionButton(p, "export", ExportAction, 664, 626, 324, 56, Export, Tone.Dark, 20);
+            string note = _practice ? "연습 기록은 페이지를 닫거나 새로고침하면 사라집니다." :
+                "기록을 선택하면 매 판의 결과를 볼 수 있습니다. 이 기기에만 저장됩니다.";
+            Label(p, string.IsNullOrEmpty(_exportInfo) ? note : _exportInfo,
                 53, 688, 935, 38, 17, Fog, Left);
         }
 

@@ -57,14 +57,19 @@ namespace Tideway
             Application.runInBackground = true;
             _rules = JsonUtility.FromJson<TableRules>(Resources.Load<TextAsset>("Rules/voyage").text);
             _rules.Validate();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.captureAllKeyboardInput = false;
+            _practice = TidewayPractice() != 0;
+#else
             string[] args = Environment.GetCommandLineArgs();
             _isolated = Array.IndexOf(args, "-tidewayQA") >= 0;
+#endif
             if (_isolated)
             {
                 _validationDir = Path.Combine(Directory.GetCurrentDirectory(), "LocalOnly", "PlayerQA");
                 _validationSeed = 287043;
             }
-            _book = PlayerJournal.Load(_rules, _isolated);
+            _book = PlayerJournal.Load(_rules, _isolated || _practice);
             _sound = gameObject.AddComponent<SalonAudio>();
             _sound.Open(_book);
             var dice = new GameObject("Dice studio");
@@ -90,7 +95,8 @@ namespace Tideway
                 e.GetComponent<EventSystem>().sendNavigationEvents = false;
                 e.transform.SetParent(transform, false);
             }
-            Redraw();
+            if (_practice) NewVoyage();
+            else Redraw();
             if (_isolated) BeginValidation();
         }
 
@@ -150,6 +156,7 @@ namespace Tideway
             else if (_run.Finished) DrawSummary();
             else DrawTable();
 
+            ReportBrowserScreen();
             if (_overlay == Overlay.None) return;
             _buttons.Clear();
             Panel(_root, -6000, -6000, 13600, 12900, C(0x010D14, .79f)).raycastTarget = true;
@@ -223,11 +230,16 @@ namespace Tideway
         private void NewVoyage()
         {
             int seed = _newDaily ? int.Parse(DateTime.UtcNow.AddHours(9).ToString("yyyyMMdd", CultureInfo.InvariantCulture)) :
-                (_isolated ? _validationSeed : Guid.NewGuid().GetHashCode() & int.MaxValue);
+                (_practice ? 287054 : _isolated ? _validationSeed : Guid.NewGuid().GetHashCode() & int.MaxValue);
             _run = new Voyage(_rules, seed == 0 ? 1 : seed, _newDaily);
             _home = false;
             _overlay = Overlay.None;
             _stakeIndex = 1;
+            if (_practice && !_newDaily)
+            {
+                _run.Chart(false);
+                _stakeIndex = 2;
+            }
             Advance();
         }
 
@@ -243,6 +255,7 @@ namespace Tideway
         private void SetDefaultBand()
         {
             _band = _run.Phase == Phase.Reveal ? _run.Guess :
+                _practice && !_run.Daily && _run.Turns.Count == 0 ? Band.Beacon :
                 _run.Red <= 3 ? Band.Ebb : Band.Flood;
         }
 
@@ -276,9 +289,15 @@ namespace Tideway
         {
             try
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if (TidewaySaveCsv(_book.BuildCsv(_rules), _practice ? 1 : 0) == 0)
+                    throw new IOException("Browser download denied");
+                _exportInfo = "CSV 다운로드 요청 완료   ·   브라우저 다운로드 목록을 확인하세요";
+#else
                 string path = _book.Export(_rules, _isolated ? _validationDir : Application.persistentDataPath);
                 _exportInfo = "CSV 저장 완료   ·   경로를 복사했습니다";
                 if (!_isolated) GUIUtility.systemCopyBuffer = path;
+#endif
                 Debug.Log("TIDEWAY_EXPORT_OK");
             }
             catch (Exception)

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06191d">
+  <meta name="referrer" content="no-referrer">
+  <title>Tideway Dice · 달빛 항로</title>
+  <link rel="icon" type="image/svg+xml" href="__ICON__">
+  <style>/*TIDEWAY_CSS*/</style>
+</head>
+<body>
+  <main id="app">
+    <header>
+      <div class="brand">
+        <img alt="" width="34" height="34" src="__ICON__">
+        <span>Tideway Dice</span>
+      </div>
+      <nav aria-label="항해 모드">
+        <a id="play" href="?">자유 항해</a>
+        <a id="practice" href="?practice=1">연습 항해</a>
+      </nav>
+      <div class="actions">
+        <a href="https://github.com/ruddnjsdl012-blip/TidewayDice/blob/main/Docs/TidewayDice-Portfolio.pdf" target="_blank" rel="noopener noreferrer">
+          <span>제작 노트</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        <button id="expand" aria-label="전체 화면" title="전체 화면">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="frame">
+      <canvas id="table" width="1440" height="810" tabindex="0" aria-label="달빛 항로 주사위 게임" aria-describedby="hint">
+        이 게임을 실행하려면 WebGL 2를 지원하는 최신 브라우저가 필요합니다.
+      </canvas>
+      <div id="welcome">
+        <div class="intro">
+          <div class="line">M O O N L I T　L I N E S</div>
+          <h1>달빛 항로</h1>
+          <p id="message">주사위 세 개로 떠나는 항해</p>
+          <progress id="load" aria-label="로딩 진행률" max="100" value="0"></progress>
+          <small id="percent">항해 준비 중　0%</small>
+          <button id="retry" hidden>다시 불러오기</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="advice">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 8q2.5-3 5 0t5 0 5 0 5 0M0 13q2.5-3 5 0t5 0 5 0 5 0"/></svg>
+        <span id="hint" role="status">세 항구를 차례로 지나면 완주합니다.</span>
+      </div>
+      <a class="desktop" href="https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M5 8l5 5 5-5M3 13v4h14v-4"/></svg>
+        Windows 버전
+      </a>
+    </footer>
+    <div id="portrait">가로로 돌리면 더 크게 플레이할 수 있어요.</div>
+    <noscript>자바스크립트를 켠 뒤 다시 열어 주세요.</noscript>
+  </main>
+  <!--TIDEWAY_CONFIG-->
+  <script>/*TIDEWAY_SCRIPT*/</script>
+</body>
+</html>

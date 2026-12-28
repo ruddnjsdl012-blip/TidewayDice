@@ -130,7 +130,7 @@ namespace Tideway
             Commit();
         }
 
-        public string Export(TableRules rules, string directory)
+        public string BuildCsv(TableRules rules)
         {
             var csv = new StringBuilder("revision,run,seed,daily,arrived,rating,port,outer,roll,red,left,right,band,stake,hitCases,adjust,delta,balance\n");
             for (int i = 0; i < records.Count; ++i)
@@ -144,9 +144,14 @@ namespace Tideway
                         $"{t.Guess},{t.Stake},{Odds.Hits(t.Red, t.Guess)},{t.Correction},{t.Change},{t.Balance}\n");
                 }
             }
+            return csv.ToString();
+        }
+
+        public string Export(TableRules rules, string directory)
+        {
             Directory.CreateDirectory(directory);
             string file = Path.Combine(directory, "tideway-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + ".csv");
-            File.WriteAllText(file, csv.ToString(), new UTF8Encoding(false));
+            File.WriteAllText(file, BuildCsv(rules), new UTF8Encoding(false));
             return file;
         }
     }
