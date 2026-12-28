@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06191d">
+  <meta name="referrer" content="no-referrer">
+  <title>Tideway Dice · 달빛 항로</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmMmM3ODEiPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjI0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMCIgc3Ryb2tlLW9wYWNpdHk9Ii42Ii8+CiAgPHBhdGggZD0iTTE0IDE0bDM2IDM2TTE0IDUwbDM2LTM2Ii8+CiA8L2c+CiA8cGF0aCBmaWxsPSIjZjJjNzgxIiBkPSJNMzIgMGw1IDI3IDI3IDUtMjcgNS01IDI3LTUtMjctMjctNSAyNy01WiIvPgogPHBhdGggZmlsbD0iIzViYzVhZCIgZD0iTTMyIDEydjIwaC00bDQtMjBtMCA0MFYzMmg0bC00IDIwIi8+CiA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSI0IiBmaWxsPSIjMGQyZDMyIiBzdHJva2U9IiNmZmYzZDQiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4K">
+  <style>:root{
+  color-scheme:dark;
+  font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  color:#f6eedb;background:#041317;
+  --gold:#edc27e;--mint:#8bdbc6;--base:#061c21;
+  --rail:clamp(54px,7.3dvh,80px);
+  --deck:clamp(46px,6.4dvh,66px);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 26%,#12373c,#05181d 58%,#031014 100%)}
+main{width:min(calc(100% - 52px),calc((100vh - 128px)*16/9),1800px);
+  width:min(calc(100% - 52px),calc((100dvh - var(--rail) - var(--deck) - 12px)*16/9),1800px)}
+header,footer,.brand,.actions,.actions a,button,.advice,.desktop,nav{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:12px}
+header{height:var(--rail);position:relative}
+.brand,.actions{flex:1;gap:12px}
+.brand span{font:600 clamp(14px,1.23vw,21px) Georgia,serif;font-variant:small-caps;letter-spacing:.08em;color:var(--gold)}
+.actions{justify-content:flex-end;gap:20px}
+a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{justify-content:center;background:none;border:0;padding:0}
+.actions a,.desktop{gap:8px;color:#b6ceca;font-size:13px;font-weight:500}
+a:hover,button:hover{color:#fff3d1}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.actions a svg{width:13px;height:13px}
+#expand{width:34px;height:34px;border:1px solid #6a898654;border-radius:6px;color:#ebdcb9}
+#expand:hover{background:#294d4b}
+nav{gap:4px;background:#051619b3;padding:3px;border:1px solid #8eb6b32c;border-radius:10px}
+nav a{font-weight:600;font-size:14px;line-height:1;padding:10px 20px;border-radius:7px;color:#a0bdba}
+nav a[aria-current="page"]{background:#1d4244;color:#ffe4ac;box-shadow:inset 0 0 0 1px #e8bb681c}
+#frame{isolation:isolate;position:relative;aspect-ratio:16/9;background:#031216;overflow:hidden;
+  box-shadow:0 0 0 1px #a78f624d,0 18px 50px #01070880;border-radius:5px}
+#frame:fullscreen{width:100vw;height:100vh;display:grid;place-items:center;border-radius:0}
+#table{display:block;outline:0;width:100%;height:100%;touch-action:none}
+#frame:fullscreen #table{width:min(100vw,177.7778vh);height:min(56.25vw,100vh)}
+#welcome{position:absolute;inset:0;display:grid;align-items:center;padding:7%;pointer-events:auto;
+  background:linear-gradient(90deg,#021a1f80,transparent 75%),url("Nightliner.png") center/cover}
+[hidden]{display:none!important}
+.intro{width:45%;text-shadow:0 2px 12px #001012}
+.line{color:var(--gold);font:bold clamp(11px,1vw,16px) Georgia,serif}
+h1{margin:.4em 0 .18em;font-size:clamp(36px,5vw,84px);line-height:1.1;letter-spacing:.03em}
+p{font-size:clamp(13px,1.35vw,21px);margin:0;line-height:1.65;word-break:keep-all}
+progress{display:block;width:85%;max-width:320px;height:4px;margin:9% 0 12px;accent-color:var(--gold);background:#183b40;border:none}
+progress::-webkit-progress-bar{background:#24484a}
+progress::-webkit-progress-value{background:var(--gold)}
+small{font-size:clamp(11px,1.1vw,15px);color:#bed4ce}
+#retry{margin-top:16px;background:#f1c57a;border-radius:5px;padding:.55em 1.4em;color:#05212a;font-weight:bold}
+footer{height:var(--deck);font-size:clamp(12px,1.04vw,16px);color:#bfd5d0}
+.advice{gap:11px;line-height:1.6;word-break:keep-all}
+.advice svg{flex-shrink:0;color:var(--mint);width:20px;height:20px}
+.desktop{white-space:nowrap}
+#portrait{display:none}
+@media(max-width:900px){
+  main{width:min(calc(100vw - 24px),calc((100dvh - var(--rail) - var(--deck))*16/9))}
+  .actions a{display:none}.brand span{font-size:14px}
+  nav a{padding:9px 12px;font-size:13px}
+}
+@media(orientation:portrait){
+  main{width:100%;padding:0;align-self:center}
+  header,footer{margin-inline:14px}.brand{gap:7px}.brand img{width:29px}.brand span{display:none}
+  #frame{border-radius:0;overflow:visible}
+  #portrait{display:block;margin:16px 12px 0;text-align:center;font-size:13px;color:var(--gold);word-break:keep-all}
+  .desktop{display:none}footer{height:auto;padding-top:15px;font-size:14px}
+  .intro{width:60%}.line{font-size:9px}h1{font-size:28px}
+  progress{margin:6% 0}.intro p{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  main{width:min(100vw,calc((100dvh - 40px)*16/9))}
+  header{height:40px}.brand img{width:26px}.brand span,footer,.actions a{display:none}
+  nav{border:none;padding:0}nav a{padding:8px 15px}
+  #expand{width:30px;height:30px}
+  #frame{border-radius:0}#welcome{padding:5%}
+}
+@media(orientation:landscape) and (max-height:560px) and (min-aspect-ratio:21/10){
+  main{width:177.7778dvh}
+  header{position:absolute;left:max(4px,env(safe-area-inset-left));top:0;height:100dvh;flex-flow:column;justify-content:center}
+  nav{flex-direction:column}nav a{text-align:center;width:46px;font-size:12px;line-height:1.5;
+    white-space:normal;word-break:keep-all;padding:6px}
+  .brand,.actions{flex:none}
+  .actions{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(50dvh - 15px)}
+}
+@media(orientation:portrait) and (max-width:360px){.advice svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <main id="app">
+    <header>
+      <div class="brand">
+        <img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmMmM3ODEiPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjI0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMCIgc3Ryb2tlLW9wYWNpdHk9Ii42Ii8+CiAgPHBhdGggZD0iTTE0IDE0bDM2IDM2TTE0IDUwbDM2LTM2Ii8+CiA8L2c+CiA8cGF0aCBmaWxsPSIjZjJjNzgxIiBkPSJNMzIgMGw1IDI3IDI3IDUtMjcgNS01IDI3LTUtMjctMjctNSAyNy01WiIvPgogPHBhdGggZmlsbD0iIzViYzVhZCIgZD0iTTMyIDEydjIwaC00bDQtMjBtMCA0MFYzMmg0bC00IDIwIi8+CiA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSI0IiBmaWxsPSIjMGQyZDMyIiBzdHJva2U9IiNmZmYzZDQiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4K">
+        <span>Tideway Dice</span>
+      </div>
+      <nav aria-label="항해 모드">
+        <a id="play" href="?">자유 항해</a>
+        <a id="practice" href="?practice=1">연습 항해</a>
+      </nav>
+      <div class="actions">
+        <a href="https://github.com/ruddnjsdl012-blip/TidewayDice/blob/main/Docs/TidewayDice-Portfolio.pdf" target="_blank" rel="noopener noreferrer">
+          <span>제작 노트</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        <button id="expand" aria-label="전체 화면" title="전체 화면">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="frame">
+      <canvas id="table" width="1440" height="810" tabindex="0" aria-label="달빛 항로 주사위 게임" aria-describedby="hint">
+        이 게임을 실행하려면 WebGL 2를 지원하는 최신 브라우저가 필요합니다.
+      </canvas>
+      <div id="welcome">
+        <div class="intro">
+          <div class="line">M O O N L I T　L I N E S</div>
+          <h1>달빛 항로</h1>
+          <p id="message">주사위 세 개로 떠나는 항해</p>
+          <progress id="load" aria-label="로딩 진행률" max="100" value="0"></progress>
+          <small id="percent">항해 준비 중　0%</small>
+          <button id="retry" hidden>다시 불러오기</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="advice">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 8q2.5-3 5 0t5 0 5 0 5 0M0 13q2.5-3 5 0t5 0 5 0 5 0"/></svg>
+        <span id="hint" role="status">세 항구를 차례로 지나면 완주합니다.</span>
+      </div>
+      <a class="desktop" href="https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M5 8l5 5 5-5M3 13v4h14v-4"/></svg>
+        Windows 버전
+      </a>
+    </footer>
+    <div id="portrait">가로로 돌리면 더 크게 플레이할 수 있어요.</div>
+    <noscript>자바스크립트를 켠 뒤 다시 열어 주세요.</noscript>
+  </main>
+  <script type="application/json" id="build-files">{"loader":"Build/WebPlayer.loader.js","wasm":"Build/WebPlayer.wasm.unityweb","framework":"Build/WebPlayer.framework.js.unityweb","data":"Build/WebPlayer.data.unityweb"}</script>
+<script type="text/plain" id="font-licenses">Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),
+with Reserved Font Name "Limelight".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</script>
+  <script>(() => {
+  'use strict'
+  const el = id => document.getElementById(id)
+  const practice = new URLSearchParams(location.search).get('practice') === '1'
+  const canvas = el('table')
+  const frame = el('frame')
+  const keys = ['F1', 'ArrowLeft', 'ArrowRight', ' ']
+  const lookup = {
+    Home: '새 항해에서 시작하세요. 처음이라면 연습 항해로 한 판을 먼저 익힐 수 있어요.',
+    Chart: '내항의 목표가 더 낮아요. 외항은 적중할 때마다 3칩을 더 줍니다.',
+    Bet: '숫자 1·2·3으로 구간, 좌우 키로 판돈을 고르고 Space로 굴리세요.',
+    Rolling: '빨간 눈까지 포함한 세 주사위의 합으로 판정합니다.',
+    Reveal: '정산을 누르세요. 한 칸 차이면 조타권으로 구제할 수 있습니다.',
+    Rules: 'Space로 다음 설명을 보고, Esc로 닫으세요.',
+    Options: '빠른 진행을 켜면 주사위 연출을 생략합니다.',
+    Replace: '기존 항해가 남아 있습니다. 이어서 하려면 취소하세요.',
+    Outfit: '장비 하나를 선택하세요. 장비는 이번 항해가 끝날 때까지 유지됩니다.',
+    Log: '항해 기록을 선택하면 주사위와 정산 내역을 다시 볼 수 있습니다.',
+    Detail: '정산한 손익과 매 판의 잔액을 비교해 보세요.',
+    Arrived: '세 항구를 통과했습니다. 일지에서 방금 마친 항해를 복기해 보세요.',
+    Stranded: '출항 화면에서 새 항해를 선택하면 다시 60칩으로 시작합니다.'
+  }
+  const hints = [
+    '',
+    '등대에 20칩이 선택됐어요. 주사위를 굴려 합이 10이나 11인지 확인하세요.',
+    '시연을 따라 하려면 등대와 20칩을 누른 뒤 주사위를 굴리세요.',
+    '그대로 정산하면 40칩, 조타하면 100칩이 됩니다. 조타로 첫 항구를 통과해 보세요.'
+  ]
+  el(practice ? 'practice' : 'play').setAttribute('aria-current', 'page')
+  if (practice) {
+    el('message').textContent = '조타권으로 첫 항구를 통과해 보세요.'
+    el('hint').textContent = '연습 기록은 자유 항해와 분리되며, 새로고침하면 초기화됩니다.'
+  }
+  el('retry').addEventListener('click', () => location.reload())
+  el('expand').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await frame.requestFullscreen()
+      canvas.focus()
+    } catch {
+      el('hint').textContent = '현재 브라우저에서 전체 화면을 사용할 수 없습니다.'
+    }
+  })
+  if (!document.fullscreenEnabled) el('expand').hidden = true
+  canvas.addEventListener('contextmenu', e => e.preventDefault())
+  canvas.addEventListener('pointerdown', () => canvas.focus())
+  canvas.addEventListener('keydown', event => {
+    if (keys.includes(event.key)) event.preventDefault()
+  })
+  let shown = false
+  let error = false
+  let highest = 0
+  window.addEventListener('tideway:screen', event => {
+    const data = event.detail
+    const hint = (data.view === 'Bet' || data.view === 'Reveal') && hints[data.hint]
+    el('hint').textContent = hint || lookup[data.view] || '세 항구를 차례로 지나면 완주합니다.'
+    if (practice && !hint) {
+      el('hint').textContent = '연습 · 기록은 새로고침 시 초기화됩니다. ' + el('hint').textContent
+    }
+    canvas.dataset.view = data.view
+    if (!shown && !error) {
+      shown = true
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el('welcome').hidden = true
+        canvas.focus()
+      }))
+    }
+  })
+  function fail(err) {
+    if (error) return
+    console.error('Tideway could not start', err)
+    error = true
+    el('welcome').hidden = false
+    el('message').textContent = '게임을 불러오지 못했습니다.'
+    el('percent').textContent = 'WebGL 2를 지원하는 최신 브라우저에서 다시 시도하세요.'
+    el('load').hidden = true
+    el('retry').hidden = false
+    canvas.dataset.view = 'Error'
+  }
+  function progress(value) {
+    highest = Math.max(highest, Math.min(100, Math.round(value * 100)))
+    el('load').value = highest
+    el('percent').textContent = highest >= 100 ? '테이블 준비 중' : '항해 준비 중　' + highest + '%'
+  }
+  async function urlFor(name, mime) {
+    const source = document.querySelector('script[data-build="' + name + '"]')
+    if (!source) return files[name]
+    const encoded = source.textContent.trim()
+    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) :
+      Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
+    source.remove()
+    let body = new Blob([bytes], { type: mime })
+    if (bytes[0] === 31 && bytes[1] === 139 && 'DecompressionStream' in window) {
+      const decompressed = body.stream().pipeThrough(new DecompressionStream('gzip'))
+      body = new Blob([await new Response(decompressed).arrayBuffer()], { type: mime })
+    }
+    return URL.createObjectURL(body)
+  }
+  async function run() {
+    const loaderUrl = await urlFor('loader', 'text/javascript')
+    await new Promise((resolve, reject) => {
+      const loader = document.createElement('script')
+      loader.onload = resolve
+      loader.onerror = () => reject(new Error('Loader unavailable'))
+      loader.src = loaderUrl
+      document.head.appendChild(loader)
+    })
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    const config = {
+      dataUrl: await urlFor('data', 'application/octet-stream'),
+      frameworkUrl: await urlFor('framework', 'text/javascript'),
+      codeUrl: await urlFor('wasm', 'application/wasm'),
+      companyName: 'Tideway', productName: 'Tideway Dice', productVersion: '1.0.0',
+      streamingAssetsUrl: 'StreamingAssets', devicePixelRatio: ratio, autoSyncPersistentDataPath: true,
+      showBanner: (message, type) => {
+        if (type === 'error') fail(message)
+        else console.warn(message)
+      }
+    }
+    await createUnityInstance(canvas, config, progress)
+    for (const path of [loaderUrl, config.dataUrl, config.frameworkUrl, config.codeUrl]) {
+      if (path.startsWith('blob:')) URL.revokeObjectURL(path)
+    }
+  }
+  const files = JSON.parse(el('build-files').textContent)
+  run().catch(fail)
+})()
+</script>
+</body>
+</html>
