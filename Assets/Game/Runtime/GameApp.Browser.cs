@@ -27,6 +27,13 @@ namespace Tideway
                 else if (_run.Phase == Phase.Reveal && !_rolling && _run.Guess == Band.Beacon && _run.Stake == 20)
                     hint = 3;
             }
+            if (_run != null && _run.Showdown)
+            {
+                if (_run.Phase == Phase.Fork) hint = 4;
+                else if (AutoResult) hint = 5;
+                else if (_run.Phase == Phase.Bet && !_picked) hint = 6;
+                else if (_run.Phase == Phase.Reveal && _run.Correction != 0 && hint != 3) hint = 7;
+            }
             TidewayScreen(View, (_run?.PortIndex ?? -1) + 1, _run?.Turns.Count ?? 0, _run?.Chips ?? 0, hint);
         }
 #else

@@ -178,6 +178,175 @@ namespace Tideway.Tests
             Assert.Fail("조타 경계 시드 없음");
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShowdownForkIsReplayableAndRejectsInvalidInputs(bool daily)
+        {
+            var live = new Voyage(_rules, 287054, daily, true);
+            live.Chart(false);
+            live.Roll(Band.Beacon, 20);
+            Assert.AreEqual(Phase.Fork, live.Phase);
+            Assert.AreEqual(3, live.Red);
+            Assert.AreEqual(6, live.Left);
+            Assert.AreEqual(0, live.Right);
+            Assert.AreEqual(2, live.HitsFor(Band.Beacon));
+            Assert.AreEqual(1, live.SavesFor(Band.Beacon));
+            Assert.AreEqual(4, live.HitsFor(Band.Flood));
+            Assert.IsTrue(live.CanSwitch(Band.Flood));
+            Assert.IsFalse(live.CanSwitch(Band.Ebb));
+            Assert.IsTrue(live.CanDouble);
+            var data = JsonUtility.FromJson<Logbook>(JsonUtility.ToJson(live.Save()));
+            var replay = Voyage.Restore(_rules, data);
+            Assert.IsTrue(replay.Showdown);
+            Assert.AreEqual(daily, replay.Daily);
+            Assert.AreEqual(Phase.Fork, replay.Phase);
+            Assert.AreEqual(0, replay.Right);
+            Assert.Throws<InvalidOperationException>(() => live.Settle(false));
+            Assert.Throws<InvalidOperationException>(() => live.Finish(Band.Ebb));
+            Assert.Throws<InvalidOperationException>(() => live.Finish((Band)99));
+            Assert.Throws<InvalidOperationException>(() => live.Finish(Band.Flood, true));
+            Assert.AreEqual(2, live.OrderCount);
+            Assert.AreEqual(1, live.Helms);
+            Assert.IsTrue(live.DoubleReady);
+            live.Finish(Band.Beacon);
+            replay.Finish(Band.Beacon);
+            Assert.AreEqual(3, live.Right);
+            Assert.AreEqual(3, replay.Right);
+            Assert.AreEqual(-1, replay.Correction);
+            Assert.AreEqual(100, replay.Settle(true).Balance);
+            Assert.AreEqual(Phase.Outfit, replay.Phase);
+        }
+
+        [Test]
+        public void DoubleBlocksCorrectionAndSurvivesReplay()
+        {
+            var v = new Voyage(_rules, 287054, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Beacon, 20);
+            v.Finish(Band.Beacon, true);
+            Assert.Throws<InvalidOperationException>(() => v.Finish(Band.Beacon, true));
+            v = Voyage.Restore(_rules, v.Save());
+            Assert.AreEqual(Phase.Reveal, v.Phase);
+            Assert.AreEqual(0, v.Correction);
+            Assert.AreEqual(1, v.Helms);
+            Assert.IsFalse(v.DoubleReady);
+            Assert.AreEqual(20, v.Stake);
+            Assert.AreEqual(80, v.WinAmount);
+            Assert.AreEqual(40, v.LossAmount);
+            Assert.Throws<InvalidOperationException>(() => v.Settle(true));
+            Turn t = v.Settle(false);
+            Assert.IsTrue(t.Doubled);
+            Assert.IsFalse(t.Switched);
+            Assert.AreEqual(20, t.Balance);
+            Assert.IsFalse(v.DoubleReady);
+            Assert.IsFalse(v.Doubled);
+            v.Roll(Band.Flood, 10);
+            Assert.AreEqual(Phase.Reveal, v.Phase);
+            Assert.AreEqual(1, v.Correction);
+        }
+
+        [Test]
+        public void SwitchConsumesOneHelmAndClosesOnlyThisTurnsCorrection()
+        {
+            _rules.helm = 2;
+            var v = new Voyage(_rules, 11, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Ebb, 5);
+            v.Finish(Band.Flood);
+            v = Voyage.Restore(_rules, v.Save());
+            Assert.AreEqual(1, v.Helms);
+            Assert.AreEqual(11, v.Sum);
+            Assert.AreEqual(0, v.Correction);
+            Assert.IsTrue(v.DoubleReady);
+            Assert.Throws<InvalidOperationException>(() => v.Settle(true));
+            Turn t = v.Settle(false);
+            Assert.AreEqual(Band.Ebb, t.OriginalGuess);
+            Assert.AreEqual(Band.Flood, t.Guess);
+            Assert.IsTrue(t.Switched);
+            Assert.IsFalse(t.Doubled);
+            v.Roll(Band.Flood, 5);
+            v.Finish(Band.Ebb);
+            Assert.AreEqual(0, v.Helms);
+            Assert.AreEqual(5, v.Settle(false).Change);
+        }
+
+        [Test]
+        public void NoDecisionBypassesForkAndSavedClassicNeverForks()
+        {
+            var classic = new Voyage(_rules, 287054);
+            classic.Chart(false);
+            classic.Roll(Band.Beacon, 20);
+            Assert.AreEqual(Phase.Reveal, classic.Phase);
+            Assert.IsFalse(classic.DoubleReady);
+            var old = JsonUtility.FromJson<Logbook>("{\"version\":2,\"seed\":287054,\"daily\":false,\"orders\":[1,15]}");
+            Assert.AreEqual(100, Voyage.Restore(_rules, old).Settle(true).Balance);
+            old.orders.Add(43);
+            Assert.Throws<ArgumentException>(() => Voyage.Restore(_rules, old));
+            var v = new Voyage(_rules, 2, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Ebb, 20);
+            Assert.AreEqual(Phase.Reveal, v.Phase);
+            Assert.AreEqual(6, v.HitsFor(Band.Ebb));
+            Assert.Throws<InvalidOperationException>(() => v.Finish(Band.Ebb, true));
+            Assert.IsTrue(v.DoubleReady);
+        }
+
+        [Test]
+        public void DoubleRequiresFullRiskAndNoHelmIsNeeded()
+        {
+            _rules.helm = 0;
+            _rules.start = 39;
+            var v = new Voyage(_rules, 287054, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Beacon, 20);
+            Assert.AreEqual(Phase.Reveal, v.Phase);
+            _rules.start = 40;
+            v = new Voyage(_rules, 287054, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Beacon, 20);
+            Assert.IsTrue(v.CanDouble);
+            Assert.IsFalse(v.CanSwitch(Band.Flood));
+            v.Finish(Band.Beacon, true);
+            Assert.AreEqual(0, v.Settle(false).Balance);
+            Assert.AreEqual(Phase.Stranded, v.Phase);
+        }
+
+        [Test]
+        public void DoubleIncludesOuterAndGearBonusesAndRefreshesAtNextPort()
+        {
+            _rules.ports[0].goal = 65;
+            var v = new Voyage(_rules, 4, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Ebb, 5);
+            v.Settle(false);
+            v.Install(Gear.Lantern);
+            v.Chart(true);
+            v.Roll(Band.Beacon, 20);
+            v.Finish(Band.Beacon, true);
+            Assert.AreEqual(116, v.Settle(false).Change);
+            Assert.IsFalse(v.DoubleReady);
+            v.Install(Gear.Rudder);
+            v.Chart(false);
+            Assert.IsTrue(v.DoubleReady);
+        }
+
+        [Test]
+        public void DoubleAppliesNetBeforeMultiplication()
+        {
+            _rules.ports[0].goal = 65;
+            var v = new Voyage(_rules, 5, showdown: true);
+            v.Chart(false);
+            v.Roll(Band.Flood, 5);
+            v.Finish(Band.Flood);
+            v.Settle(false);
+            v.Install(Gear.Net);
+            v.Chart(false);
+            v.Roll(Band.Beacon, 20);
+            v.Finish(Band.Beacon, true);
+            Assert.AreEqual(-30, v.Settle(false).Change);
+            Assert.IsFalse(v.NetReady);
+        }
+
         private Band Predict(Voyage v)
         {
             // 경계 상황을 정확히 만들기 위한 테스트 전용 재생본

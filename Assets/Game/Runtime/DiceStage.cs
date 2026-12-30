@@ -17,6 +17,7 @@ namespace Tideway
         private readonly MeshRenderer[] _renderers = new MeshRenderer[3];
         private readonly RawImage[] _shadows = new RawImage[3];
         private readonly int[] _values = new int[3];
+        private bool _rightOnly;
         private RenderTexture _target;
         private Camera _lens;
         private Texture2D _occlusion;
@@ -69,8 +70,9 @@ namespace Tideway
             return mat;
         }
 
-        public void Show(Transform parent, float x, float y, int red, int left, int right, bool animate)
+        public void Show(Transform parent, float x, float y, int red, int left, int right, bool rolling, bool rightOnly = false)
         {
+            _rightOnly = rightOnly;
             _values[0] = red; _values[1] = left; _values[2] = right;
             var box = Node(parent, "Dice tray", x, y, 720, 276);
             for (int i = 0; i < 3; i++)
@@ -85,32 +87,59 @@ namespace Tideway
             var live = Node(box, "Throw", 0, 0, 720, 276).gameObject.AddComponent<RawImage>();
             live.texture = _target;
             live.raycastTarget = false;
-            if (left == 0)
+            // 첫 번째 흰 눈을 보여 준 뒤에도 마지막 주사위는 가려 둔다.
+            for (int i = 1; i < 3; i++)
             {
-                for (int i = 1; i <= 2; i++)
+                if (_values[i] == 0)
                     Label(box, "?", i == 1 ? 297 : 525, 104, 100, 100, 62, Gold, Mid, Face.Display);
             }
-            Evaluate(animate ? 0 : 1);
+            Evaluate(rolling ? 0 : 1);
         }
 
         public void Evaluate(float phase)
         {
             for (int i = 0; i < 3; ++i)
             {
-                float t = i == 0 ? 1 : Mathf.Clamp01(phase * (i == 1 ? 1.14f : 1f));
+                // 동시 공개 때만 두 주사위가 약간 다른 시점에 멈춘다.
+                bool moving = i == 2 ? _values[2] != 0 : i == 1 && !_rightOnly && _values[1] != 0;
+                float speed = i == 1 && _values[2] != 0 ? 1.14f : 1;
+                float t = moving ? Mathf.Clamp01(phase * speed) : 1;
                 int face = Mathf.Max(_values[i], 1);
-                float h = t < .64f ? Parabola(t / .64f) :
-                    t < .88f ? .22f * Parabola((t - .64f) / .24f) : .042f * Parabola((t - .88f) / .12f);
                 float angle = _values[i] == 0 ? 0 : i == 0 ? -9 : i == 1 ? 7 : -5;
                 var rest = Quaternion.Euler(-13, i == 2 ? -12 : 12, angle) *
                     Quaternion.FromToRotation(Side[face], Vector3.back);
-                float spin = (1 - t) * (1 - t);
-                float dir = i == 1 ? 1 : -1;
-                _dice[i].localRotation = Quaternion.Euler(680 * spin * dir, 420 * spin, 200 * spin * dir) * rest;
-                float laneOffset = i == 2 ? .22f * h + .14f * spin : 0;
-                _dice[i].localPosition = new Vector3((i - 1) * 2.02f + laneOffset, .16f * h - .16f * spin, -h);
-                _dice[i].localScale = Vector3.one * (1.26f + .04f * h);
-                if (_shadows[i]) _shadows[i].color = Alpha(Color.white, 1 - .6f * h);
+
+                // 착지마다 체공 시간과 회전 속도를 낮추고, 마지막 모서리 흔들림을 가라앉힌다.
+                float height = 0, lateral = 0, slide = 0;
+                Quaternion pose = rest;
+                if (t < 1)
+                {
+                    float first = Mathf.Clamp01(t / .61f);
+                    float second = Mathf.Clamp01((t - .61f) / .26f);
+                    float third = Mathf.Clamp01((t - .87f) / .13f);
+                    height = Parabola(first) + .182f * Parabola(second) + .045f * Parabola(third);
+                    float dir = i == 1 ? 1 : -1;
+                    float tumble = (1 - first) * 514 + (1 - second) * 66 + (1 - third) * 8;
+                    var axis = new Vector3(dir, .58f, .28f * dir);
+                    float rock = dir * (16 * Parabola(second) - 6 * Parabola(third));
+                    pose = Quaternion.AngleAxis(rock, Vector3.forward) *
+                        Quaternion.AngleAxis(tumble, axis) * rest;
+                    slide = (1 - t) * (1 - t);
+                    lateral = i == 1 ? .035f * height : .13f * height + .19f * slide;
+                }
+                _dice[i].localRotation = pose;
+                _dice[i].localPosition = new Vector3((i - 1) * 2.02f + lateral, .13f * height - .09f * slide, -height);
+                _dice[i].localScale = Vector3.one * (1.26f + .07f * height);
+
+                // 조명이 왼쪽 위에 있어 뜬 주사위의 그림자는 오른쪽 아래로 퍼진다.
+                var shade = _shadows[i];
+                if (shade)
+                {
+                    shade.rectTransform.anchoredPosition = new Vector2(
+                        370 + (i - 1) * 202 + lateral * 100 + 15 * height, -174 - 9 * slide - 11 * height);
+                    shade.rectTransform.localScale = Vector3.one * (1 + .17f * height);
+                    shade.color = Alpha(Color.white, 1 - .62f * height);
+                }
             }
             if (!_target.IsCreated()) _target.Create();
             _lens.Render();

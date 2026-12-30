@@ -1,5 +1,14 @@
 # 작업 인계
 
+## v1.2.0 (2026-12-30)
+
+- [승부 항해](SHOWDOWN.md)와 [실제 선택 화면](Media/18-fork.png)을 추가했다. 일반 전략 172,439판 중 145,638판은 결과를 확인할 때 조타할 수 없었다. 마지막 눈 앞에서만 전환·더블을 제안하고, 조타할 수 없는 승부 결과를 자동 정산한다. 자동 정산 중 메뉴를 열면 보류한다. 타이머로 다음 베팅을 시작하지 않는다.
+- 기존 규칙 버전 2와 시드를 유지한다. 일반 모드는 기존 저장과 18열 CSV를 유지하고 승부 기록이 있는 일지는 22열이다. 그림과 오디오는 기존 리소스를 재사용했다. 마지막 눈만 따로 구르고 착지하도록 했고 정산 소리가 중복되지 않도록 했다. 연출과 판정 난수는 독립적이다.
+- `dotnet run --project Tools/Lab -c Release -- --showdown Docs/Lab/showdown.csv`로 [세 전략 각 2만 항해](Lab/showdown.csv)를 대조했다. 유지 52.305%, 상황별 선택 56.480%, 더블 우선 34.805%. 각각 첫 1,024항해는 명령마다 복원을 검사한다. 이 실험은 플레이어의 재미를 측정하지 않는다.
+- `node Tools/verify.mjs --player`로 기존 6개 전략 12만 항해, 115,816개 조건과 216개 눈 조합을 재검사했다. 일반 항해 데이터 3종과 대조해 일치했다. Node 일지 테스트 7개, Unity EditMode 34개 통과. Windows 1600×900, 1280×960 각각 입력 196회와 21개 화면에서 오류·레이아웃 경고 0건. [결과 요약](QA/verified-v1.2.json).
+- [웹 빌드](WEB.md)와 Windows 빌드 모두 오류·경고 0건. `node Tools/web-package.mjs` 후 `node Tools/verify-showdown.mjs --viewport=1280x960`에서 승부 3가지 잔액, 선택 전 굴리기 차단, 실제 항해의 중간 복구와 종료를 확인했다. `node Tools/verify-showdown.mjs --offline --touch`에서 844×390 터치 모의 입력도 확인했다. `node Tools/verify-web.mjs --offline`에서 기본 연습 10판 235칩, `node Tools/verify-restart.mjs`에서 3회 재시작과 중복 정산 방지를 확인했다. 결과는 실행별 LocalOnly 하위 폴더에 남긴다.
+- 기존 공개 Windows ZIP과 시연 영상은 초판이다. 승부는 웹용으로 공개한다. 실제 휴대전화와 사람 대상 사용성은 미검증이다. 특히 중간 선택 빈도와 전환 자원 설명을 관찰할 필요가 있다.
+
 ## v1.1.0 (2026-12-28)
 
 - 웹 버전을 `gh-pages` 브랜치로 공개했다. 주소는 https://ruddnjsdl012-blip.github.io/TidewayDice/ 이다. 다시 올릴 때는 웹 빌드, `node Tools/web-package.mjs`, 브라우저 검사 순서로 확인한 뒤 `Builds/Web`을 올린다.

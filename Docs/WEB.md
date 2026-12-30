@@ -2,14 +2,18 @@
 
 공개 주소는 https://ruddnjsdl012-blip.github.io/TidewayDice/ 이다. 아래는 HTML 파일 하나로 받아 오프라인에서 할 때의 설명이다.
 
-## 첫 판을 바로 해 보기
+## 승부 항해 v1.2
+
+[승부 연습](https://ruddnjsdl012-blip.github.io/TidewayDice/?practice=2)에서는 굴리기를 누르고 마지막 주사위 앞에서 고른다. 1번 등대 유지 후 R로 조타하면 100칩, 2번 밀물 전환은 80칩, 3번 등대 더블은 20칩이 된다. [선택 조건과 손익](SHOWDOWN.md)을 참고한다. 연습은 새로고침하면 같은 시드로 초기화된다. 실제 진행은 **출항 → 승부 항해**에서 시작한다. 기존 [기본 연습](https://ruddnjsdl012-blip.github.io/TidewayDice/?practice=1)과 오늘의 항해도 남아 있다.
+
+## 기본 연습의 첫 판을 바로 해 보기
 
 **Builds/TidewayDice-Web.html**을 Chrome이나 Edge로 연다. 이 파일 안에 Unity 게임, 그림, 한글 폰트와 사운드가 모두 들어 있다. 게임 플레이에는 서버나 네트워크 연결이 필요 없다. 제작 노트와 Windows 다운로드 링크는 기존 GitHub 자료로 연결된다.
 
-1. 상단의 **연습 항해**를 고른다. 빨간 주사위 3이 공개되고 등대와 20칩이 선택된 상태에서 시작한다. 다른 구간과 판돈으로 바꿀 수도 있다.
+1. 상단의 **기본 연습**를 고른다. 빨간 주사위 3이 공개되고 등대와 20칩이 선택된 상태에서 시작한다. 다른 구간과 판돈으로 바꿀 수도 있다.
 2. 그대로 **주사위 굴리기**를 누르면 합계 12가 나온다. 조타권으로 11을 만들면 100칩으로 첫 항구를 통과한다. 일반 정산을 택하면 40칩이 남는다.
 3. 장비를 하나 고르고 다음 항구로 이동한다. 연습을 처음부터 다시 하려면 페이지를 새로 고친다.
-4. **자유 항해**에서 일반 항해와 오늘의 항해를 시작할 수 있다. 판정 보류 중에도 확정된 눈은 저장된다. 같은 브라우저와 같은 파일 경로에서 다시 열어 이어서 진행한다.
+4. **출항**에서 승부 항해와 일반 항해와 오늘의 항해를 시작할 수 있다. 판정 보류 중에도 확정된 눈은 저장된다. 같은 브라우저와 같은 파일 경로에서 다시 열어 이어서 진행한다.
 
 | 기능 | 자유 항해 | 연습 항해 |
 |---|---|---|
@@ -49,6 +53,8 @@ node Tools/web-package.mjs
 ```powershell
 # 테스트용 라이브러리는 LocalOnly 안에만 설치한다.
 npm.cmd install --prefix LocalOnly --ignore-scripts --no-save playwright-core@1.66.1
+node Tools/verify-showdown.mjs --viewport=1280x960
+node Tools/verify-showdown.mjs --offline --touch
 node Tools/verify-web.mjs --offline
 node Tools/verify-web.mjs --offline --touch
 node Tools/verify-restart.mjs

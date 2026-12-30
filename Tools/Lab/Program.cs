@@ -12,6 +12,8 @@ internal static partial class Program
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Console.OutputEncoding = Encoding.UTF8;
+        if (args.Length > 0 && args[0] == "--showdown")
+            return CompareShowdown(args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "--holdout")
             return CompareHeldOut(args.Length > 1 ? args[1] : "LocalOnly/holdout");
         var settings = args.Length > 0 ? args[0] : "Assets/Resources/Rules/voyage.json";

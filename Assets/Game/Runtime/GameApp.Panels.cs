@@ -71,20 +71,20 @@ namespace Tideway
         private void DrawRules()
         {
             var p = Modal("게임 방법", 1030, 730);
-            string[] titles = _rulePage == 0 ? new[] { "항로를 고르세요", "빨간 눈을 먼저 확인하세요", "구간과 판돈을 선택하세요", "한 칸 차이는 조타로 살릴 수 있어요" } :
-                new[] { "확률은 빨간 눈에 따라 바뀝니다", "다음 항구에 장비를 가져가세요", "칩과 기록 점수는 쓰임이 다릅니다", "두 가지 출항 방식이 있습니다" };
+            string[] titles = _rulePage == 0 ? new[] { "일반은 한 번에, 승부는 도중에 한 번 더", "빨간 눈을 먼저 확인하세요", "구간과 판돈을 선택하세요", "한 칸 차이는 조타로 살릴 수 있어요" } :
+                new[] { "확률은 빨간 눈에 따라 바뀝니다", "다음 항구에 장비를 가져가세요", "칩과 기록 점수는 쓰임이 다릅니다", "승부 항해는 마지막 눈을 따로 굴릴 수 있습니다" };
             string[] bodies = _rulePage == 0 ? new[]
             {
                 $"시작 자금은 {_rules.start}칩입니다. 각 항구에서 정해진 기회 안에 목표 칩을 모으세요.\n세 항구를 통과하면 완주합니다. 외항은 목표와 적중 보상이 모두 큽니다.",
                 "이미 보이는 빨간 주사위에 흰 주사위 두 개를 더한 합을 예측합니다.\n썰물은 3~9, 등대는 10~11, 밀물은 12~18입니다.",
                 $"판돈은 {string.Join(", ", _rules.stakes)}칩입니다. 적중하면 표시된 순익을 얻고 실패하면 판돈을 잃습니다.\n남은 기회가 없거나 최소 판돈보다 칩이 적으면 항해가 끝납니다.",
-                $"예를 들어 등대에 걸고 합계가 9라면 조타권으로 10을 만들 수 있습니다.\n기본 조타권은 항구마다 {_rules.helm}개입니다. 남은 조타권은 다음 항구로 넘어가지 않습니다."
+                $"예를 들어 등대에 걸고 합계가 9라면 조타권으로 10을 만들 수 있습니다.\n항구마다 조타권 {_rules.helm}개를 받습니다. 승부 항해에서 더블을 고르면 이번 손익이 두 배입니다."
             } : new[]
             {
                 "흰 주사위 두 개의 조합은 36가지입니다. 빨간 눈이 3일 때 등대는 11가지입니다.\n조타권이 있으면 9가지를 더 살릴 수 있습니다. 막대의 금색 부분이 이만큼입니다.",
                 "입항하면 장비를 무료로 하나 얻습니다. 장비 효과와 초과 칩은 다음 항구로 넘어갑니다.\n이미 다음 목표를 채웠다면 항로를 선택한 직후에 입항합니다.",
                 $"외항은 목표가 {_rules.outerTarget}칩 높고 적중할 때마다 {_rules.outerBonus}칩을 더 줍니다. 외항을 통과할 때마다\n기록에 {_rules.outerPoints}점이 추가됩니다. 최고 기록은 완주했을 때만 갱신됩니다.",
-                "일반 항해는 매번 새 주사위 순서로 시작합니다. 오늘의 항해는 같은 날짜에 같은 순서를 씁니다.\n한국 시각 자정에 바뀌며, 이미 시작한 항해의 순서는 유지됩니다."
+                "전환은 조타권 1개로 적중 눈이 2개 이상 많은 구간에 옮깁니다. 더블은 항구마다 한 번,\n적중 눈 2~5개에 판돈의 두 배를 보유해야 합니다. 둘 다 그 판은 조타할 수 없습니다."
             };
             for (int i = 0; i < 4; ++i)
             {
@@ -123,7 +123,7 @@ namespace Tideway
                 var row = Node(p, "Record", 48, 186 + 68 * index, 944, 61);
                 Panel(row, 0, 0, 944, 61, index % 2 == 0 ? Alpha(Sea, .83f) : Alpha(Deep, .7f), Alpha(Brass, .32f), 7);
                 Label(row, entry.arrived ? "완주" : "종료", 22, 2, 79, 56, 21, entry.arrived ? Mint : Coral, Left, Face.Bold);
-                Label(row, (entry.log.daily ? "오늘  " : "일반  ") + entry.log.seed, 119, 2, 259, 56, 19, Pale, Left);
+                Label(row, (entry.log.showdown ? "승부  " : entry.log.daily ? "오늘  " : "일반  ") + entry.log.seed, 119, 2, 259, 56, 19, Pale, Left);
                 Label(row, $"{entry.ports}항구  /  {entry.rolls}판", 370, 2, 202, 56, 19, Pale);
                 Label(row, entry.rating == 0 ? "의견 없음" : "난이도 " + entry.rating, 582, 2, 145, 56, 18, Fog);
                 Label(row, entry.points + "점", 728, 2, 124, 56, 21, Gold, Right, Face.Bold);
@@ -158,7 +158,8 @@ namespace Tideway
                 if (k >= _detail.Turns.Count) break;
                 var t = _detail.Turns[k];
                 string[] values = { (t.PortIndex + 1) + (t.Outer ? " 외항" : " 내항"), $"{t.Red} + {t.Left} + {t.Right}",
-                    Bands[(int)t.Guess], t.Stake.ToString(), t.Correction != 0 ? Signed(t.Correction) : "·",
+                    t.Switched ? Bands[(int)t.OriginalGuess] + "→" + Bands[(int)t.Guess] : Bands[(int)t.Guess],
+                    t.Stake + (t.Doubled ? " × 2" : ""), t.Switched ? "전환" : t.Correction != 0 ? Signed(t.Correction) : "·",
                     Signed(t.Change), t.Balance.ToString() };
                 float y = 170 + i * 53;
                 if (i % 2 == 0) Panel(p, 44, y, 992, 50, Alpha(Sea, .71f));

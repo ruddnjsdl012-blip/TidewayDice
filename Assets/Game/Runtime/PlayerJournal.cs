@@ -132,7 +132,11 @@ namespace Tideway
 
         public string BuildCsv(TableRules rules)
         {
-            var csv = new StringBuilder("revision,run,seed,daily,arrived,rating,port,outer,roll,red,left,right,band,stake,hitCases,adjust,delta,balance\n");
+            // 완료된 승부 항해가 없으면 기존 내보내기와 같은 형식으로 남긴다.
+            bool extended = records.Exists(row => row.log.showdown);
+            var csv = new StringBuilder("revision,run,seed,daily,arrived,rating,port,outer,roll,red,left,right,band,stake,hitCases,adjust,delta,balance");
+            if (extended) csv.Append(",mode,initialBand,doubled,switched");
+            csv.Append('\n');
             for (int i = 0; i < records.Count; ++i)
             {
                 Passage row = records[i];
@@ -141,7 +145,13 @@ namespace Tideway
                 {
                     csv.Append($"{rules.revision},{row.serial},{row.log.seed},{row.log.daily},{row.arrived}," +
                         $"{row.rating},{t.PortIndex + 1},{t.Outer},{t.Number},{t.Red},{t.Left},{t.Right}," +
-                        $"{t.Guess},{t.Stake},{Odds.Hits(t.Red, t.Guess)},{t.Correction},{t.Change},{t.Balance}\n");
+                        $"{t.Guess},{t.Stake},{Odds.Hits(t.Red, t.Guess)},{t.Correction},{t.Change},{t.Balance}");
+                    if (extended)
+                    {
+                        string mode = game.Showdown ? "Showdown" : "Classic";
+                        csv.Append($",{mode},{t.OriginalGuess},{t.Doubled},{t.Switched}");
+                    }
+                    csv.Append('\n');
                 }
             }
             return csv.ToString();

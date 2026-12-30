@@ -225,6 +225,37 @@ namespace Tideway
             yield return Click("primary");
             Check(View == "Home" && _qaErrors == 0, "Exit state");
 
+            // 동일한 세 눈으로 세 선택을 재현한다. 기존 CSV 집계에는 실험 항해를 넣지 않는다.
+            _validationSeed = 287054;
+            for (int pick = 0; pick < 3; ++pick)
+            {
+                _book.pending = null;
+                Redraw();
+                yield return Click("duel");
+                yield return Click("choice0");
+                Check(!_picked && !_buttons.ContainsKey("primary"), "Manual selection");
+                if (pick == 0) yield return Snapshot("17-no-default");
+                yield return Click("choice1");
+                yield return Click("stake2");
+                yield return Click("primary");
+                Check(_run.Phase == Phase.Fork && _run.Right == 0 && _run.Left == 6, "Fork");
+                if (pick == 0)
+                {
+                    yield return Click("options");
+                    yield return Click("home");
+                    yield return Click("primary");
+                    Check(_run.Phase == Phase.Fork && _run.Right == 0, "Restored fork");
+                    yield return Snapshot("18-fork");
+                }
+                yield return Click("choice" + pick);
+                Check(_run.Sum == 12 && _run.Phase == Phase.Reveal, "Last die");
+                yield return Snapshot("19-choice-" + pick);
+                if (pick == 0) yield return Click("steer");
+                else yield return Click("primary");
+                Check(_run.Chips == (pick == 0 ? 100 : pick == 1 ? 80 : 20), "Choice payout");
+                yield return Click("options");
+                yield return Click("home");
+            }
             File.WriteAllText(Path.Combine(_validationDir, "ui.csv"), _trace.ToString());
             File.WriteAllLines(Path.Combine(_validationDir, "layout.txt"), _layout);
             string result = $"{{\"width\":{Screen.width},\"height\":{Screen.height},\"clicks\":{_clicked}," +

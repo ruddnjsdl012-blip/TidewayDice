@@ -2,7 +2,7 @@ using System;
 
 namespace Tideway.Core
 {
-    public enum Phase { Chart, Bet, Reveal, Outfit, Arrived, Stranded }
+    public enum Phase { Chart, Bet, Reveal, Outfit, Arrived, Stranded, Fork }
     public enum Band { Ebb, Beacon, Flood }
     public enum Gear { Rudder, Net, Lantern, Winch }
 

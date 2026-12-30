@@ -96,7 +96,7 @@ async function compare(page, first, second) {
 
 let before, revealed, settled
 await session(async ({ expect, press, snapshot, page }) => {
-  await press('Space')
+  await press('c')
   await expect('Chart')
   await press('1')
   await expect('Bet')

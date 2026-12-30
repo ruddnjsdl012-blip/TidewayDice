@@ -1,6 +1,7 @@
 mergeInto(LibraryManager.library, {
   TidewayPractice: function () {
-    return new URLSearchParams(window.location.search).get("practice") === "1" ? 1 : 0;
+    var p = new URLSearchParams(window.location.search).get("practice");
+    return p === "2" ? 2 : p === "1" ? 1 : 0;
   },
   TidewayScreen: function (view, port, turn, chips, hint) {
     window.dispatchEvent(new CustomEvent("tideway:screen", {

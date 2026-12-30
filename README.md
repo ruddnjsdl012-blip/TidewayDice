@@ -2,6 +2,12 @@
 
 ### [브라우저에서 바로 플레이하기](https://ruddnjsdl012-blip.github.io/TidewayDice/)
 
+[**승부 연습**](https://ruddnjsdl012-blip.github.io/TidewayDice/?practice=2)　·　[**기본 연습**](https://ruddnjsdl012-blip.github.io/TidewayDice/?practice=1)　·　[**선택별 손익과 실험 결과**](Docs/SHOWDOWN.md)
+
+첫 판은 **등대 20칩 → 주사위 굴리기**로 시작합니다. 두 눈의 합이 9일 때 마지막 한 알을 기다릴지, 밀물로 옮길지, 등대에 두 배로 걸지 고르세요. 새로고침하면 같은 눈으로 다시 비교할 수 있습니다.
+
+[![승부 연습 중간 선택. 등대 유지, 밀물 전환과 등대 더블에서 적중하는 마지막 눈과 손익](Docs/Media/18-fork.png)](https://ruddnjsdl012-blip.github.io/TidewayDice/?practice=2)
+
 **빨간 주사위 하나를 먼저 보고, 세 주사위의 합이 어디에 들어갈지 고르세요.** 한 칸 차이로 빗나갔다면 조타권으로 합을 1만큼 바꿔 살릴 수 있습니다.
 
 [**Windows x64 다운로드 (v1.0.0, 화면 개선 전)**](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip)　·　[**48초 플레이 영상**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/Media/TidewayDice.mp4)　·　[**포트폴리오 PDF**](https://raw.githubusercontent.com/ruddnjsdl012-blip/TidewayDice/main/Docs/TidewayDice-Portfolio.pdf)
@@ -16,8 +22,8 @@
 
 [릴리스](https://github.com/ruddnjsdl012-blip/TidewayDice/releases/tag/v1.0.0)의 Windows ZIP을 **폴더 전체로 압축 해제**하고 `TidewayDice.exe`를 실행하세요. Unity 설치나 계정은 필요 없습니다. Windows용 서명은 포함하지 않았습니다. [파일 크기와 SHA-256 확인](Docs/QA/package.json)
 
-1. **새 항해 → 내항**으로 시작하세요. 60칩을 가지고 여섯 판 안에 첫 항구의 목표인 95칩을 모으면 됩니다.
-2. 빨간 눈을 보고 썰물, 등대, 밀물 중 하나와 판돈을 고릅니다. 흰 주사위 두 개를 굴린 뒤 세 눈의 합으로 정산합니다.
+1. **승부 항해 또는 일반 항해 → 내항**으로 시작하세요. 60칩을 가지고 여섯 판 안에 첫 항구의 목표인 95칩을 모으면 됩니다.
+2. 빨간 눈을 보고 썰물, 등대, 밀물 중 하나와 판돈을 고릅니다. 승부 항해는 흰 주사위가 한 알 남았을 때 전환·더블이 가능하면 한 번 더 고릅니다. 일반과 오늘의 항해는 흰 눈 두 개를 한 번에 공개합니다.
 3. 예를 들어 등대에 20칩을 걸고 3 + 6 + 3 = 12가 나오면 20칩을 잃습니다. 조타권으로 11을 만들면 40칩을 얻습니다. 조타권은 항구마다 기본 한 개입니다.
 4. 항구를 통과하면 다음 항구에서 쓸 장비를 고릅니다. 세 항구를 모두 통과하면 완주합니다. 외항은 목표가 30칩 높고, 적중할 때 3칩을 더 주며 통과하면 기록에 30점을 더합니다.
 
@@ -27,7 +33,7 @@
 | 등대 | 10~11 | 11 / 36 | 판돈의 2배 |
 | 밀물 | 12~18 | 10 / 36 | 판돈의 1배 |
 
-숫자키 **1·2·3**으로 구간, **← →**로 판돈을 고릅니다. **Space**는 굴리기와 일반 정산, **R**은 조타, **F1**은 규칙, **Esc**는 메뉴와 닫기입니다. [간편 설명서](Docs/PLAY.txt)
+숫자키 **1·2·3**으로 구간, **← →**로 판돈을 고릅니다. **Space**는 첫 승부 시작, 굴리기, 승부 유지와 일반 정산, **R**은 조타, **F1**은 규칙, **Esc**는 메뉴와 닫기입니다. [간편 설명서](Docs/PLAY.txt)
 
 **오늘의 항해**는 한국 시각 자정을 기준으로 주사위 순서가 바뀝니다. 확정된 선택은 기기에 자동 저장됩니다. **항해 일지**에서 최근 12회의 주사위와 손익을 복기하고 CSV로 내보낼 수 있습니다.
 
@@ -72,7 +78,7 @@
 | 테스트 결과 | [프로젝트](Docs/QA/verified.json) · [새 복제본](Docs/QA/clean-checkout.json) · [압축 해제 후](Docs/QA/unpacked.json) · [입력 이력](Docs/QA/ui.csv) |
 | 피드백과 한계 | [사용자 테스트 설계](Docs/PLAYTEST.md) · [자동 생성 표본 분석](Docs/QA/feedback.json) |
 
-저장소 주인은 주제(칩을 거는 카지노풍 게임)와 공개 범위를 정하고, 직접 플레이한 뒤 완성본 검토를 맡겼습니다. 규칙 초안, 구현, 그림과 소리, 자동 실험은 Codex로 만들었고, v1.1의 확률 계산과 화면 수정은 Claude Code로 했습니다. 시연 영상은 Windows 플레이어에서 같은 항해를 자동 입력으로 재현한 화면입니다. 다른 사람의 플레이 테스트는 아직 하지 않았습니다.
+저장소 주인은 주제(칩을 거는 카지노풍 게임)와 공개 범위를 정하고, 직접 플레이한 뒤 반복되는 정산의 재미를 개선하는 작업을 요청했습니다. 규칙 초안, 구현, 그림과 소리, 자동 실험은 Codex로 만들었고, v1.1의 확률 계산과 화면 수정은 Claude Code로 했습니다. v1.2에서는 Codex로 참고 게임의 규칙을 비교하고 승부 선택을 구현해 세 전략을 검증했습니다. 시연 영상은 Windows 플레이어에서 같은 항해를 자동 입력으로 재현한 화면입니다. 다른 사람의 플레이 테스트는 아직 하지 않았습니다.
 
 ## 소스 열기와 재현
 
@@ -85,6 +91,7 @@ Set-Location TidewayDice
 # .NET 10 SDK로 주사위 조합과 1,024개 항해 복원, 정책 비교
 dotnet run --project Tools/Lab -c Release -- Assets/Resources/Rules/voyage.json 20000 LocalOnly/lab
 dotnet run --project Tools/Lab -c Release -- --holdout
+dotnet run --project Tools/Lab -c Release -- --showdown
 
 # Node.js 20 이상으로 기록 분석 테스트
 node --test Tools/feedback.test.mjs
@@ -94,4 +101,4 @@ node Tools/verify.mjs --player
 dotnet run --project Tools/Pack -c Release
 ```
 
-Unity EditMode **23개**, 기록 분석 **4개**, 주사위 조합 **216개**를 확인했습니다. 1600×900과 1280×960에서 각각 포인터 입력 166회, 화면 캡처 16개, 완주 2회와 실패 1회를 재현했습니다. [검증 환경과 영상·PDF 생성법](Docs/WORKFLOW.md)
+[v1.2 검사](Docs/QA/verified-v1.2.json)에서 Unity EditMode **34개**, 기록 분석 **7개**, 주사위 조합 **216개**를 확인했습니다. 1600×900과 1280×960에서 각각 포인터 입력 196회, 화면 캡처 21개, 완주 2회와 실패 1회를 재현했습니다. [검증 환경과 영상·PDF 생성법](Docs/WORKFLOW.md)

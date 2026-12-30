@@ -15,7 +15,7 @@ namespace Tideway.Editor
         {
             PlayerSettings.companyName = "Tideway";
             PlayerSettings.productName = "Tideway Dice";
-            PlayerSettings.bundleVersion = "1.1.0";
+            PlayerSettings.bundleVersion = "1.2.0";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.tideway.dice");
             PlayerSettings.defaultScreenWidth = 1440;
             PlayerSettings.defaultScreenHeight = 810;

@@ -9,28 +9,32 @@ namespace Tideway
         private void DrawTable()
         {
             TopBar();
-            bool reveal = _run.Phase == Phase.Reveal;
-            bool open = reveal && !_rolling;
+            bool fork = _run.Phase == Phase.Fork;
+            bool reveal = _run.Phase == Phase.Reveal || fork;
+            bool open = reveal && !fork && !_rolling;
             int stake = reveal ? _run.Stake : _rules.stakes[_stakeIndex];
-            int gain = _run.Gain(_band, stake);
-            int cost = _run.Cost(stake);
+            int gain = reveal ? _run.WinAmount : _run.Gain(_band, stake);
+            int cost = reveal ? _run.LossAmount : _run.Cost(stake);
 
             DrawBalance();
             DrawEquipment();
             Label(_root, $"{(_run.Outer ? "외항" : "내항")}      /      이번 항구  {_run.Used + 1}판째",
                 508, 119, 584, 40, 21, Gold, Mid, Face.Bold);
-            _stage.Show(_root, 440, 128, _run.Red, _run.Left, _run.Right, _rolling);
+            _stage.Show(_root, 440, 128, _run.Red, _run.Left, _run.Right, _rolling, _rolling && _rightOnly);
             for (int i = 0; i < 3; ++i)
             {
-                string die = i == 0 ? "공개  " + _run.Red : !open ? _rolling ? "굴리는 중" : "미공개" :
+                string die = i == 0 ? "공개  " + _run.Red : fork && i == 2 ? "마지막 눈" :
+                    i == 1 && ((fork && !_rolling) || (_rolling && _rightOnly)) ? "흰 눈  " + _run.Left :
+                    !open ? _rolling ? "굴리는 중" : "미공개" :
                     "흰 눈  " + (i == 1 ? _run.Left : _run.Right);
                 Label(_root, die, 513 + 202 * i, 354, 170, 41, 20, i == 0 ? Coral : Pale, Mid, Face.Bold);
                 if (i < 2 && !_rolling) Icon(_root, Mark.Cross, 682 + 202 * i, 246, 34, Brass);
             }
 
+            if (fork && !_rolling) { DrawFork(); return; }
             if (!open)
             {
-                Label(_root, _rolling ? "주사위를 굴립니다" : "세 눈의 합은 어느 구간일까요?",
+                Label(_root, _rolling ? "주사위를 굴립니다" : !_picked ? "빨간 눈을 보고 구간을 고르세요" : "세 눈의 합은 어느 구간일까요?",
                     270, 395, 1060, 63, 35, Paper, Mid, Face.Bold);
             }
             else
@@ -38,12 +42,21 @@ namespace Tideway
                 bool rescue = _run.Correction != 0;
                 string status = _run.Hit ? $"적중   +{gain}칩" :
                     rescue ? "한 칸 차이   ·   조타 가능" : $"빗나감   {Signed(-cost)}칩";
-                Label(_root, $"합계  {_run.Sum}     /     {Bands[(int)Odds.Of(_run.Sum)]}     ·     {status}",
+                string choice = _run.Doubled ? "더블    /    " : _run.Switched ? "전환    /    " : "";
+                Label(_root, $"{choice}합계  {_run.Sum}     /     {Bands[(int)Odds.Of(_run.Sum)]}     ·     {status}",
                     175, 395, 1250, 63, 34, _run.Hit ? Mint : rescue ? Gold : Coral, Mid, Face.Bold);
             }
 
             for (int i = 0; i < 3; ++i) DrawBand((Band)i, stake, reveal);
 
+            if (AutoResult)
+            {
+                int delta = _run.Hit ? gain : -cost;
+                Label(_root, $"보유  {_run.Chips}칩    →    {After(delta)}", 112, 700, 780, 74, 29, Paper, Left, Face.Bold);
+                ActionButton(_root, "primary", "바로 정산", 1060, 708, 378, 67, () => Settle(false), Tone.Dark, 23);
+                BottomNote("자동 정산 중      /      다음 판은 구간을 고를 때까지 기다립니다.");
+                return;
+            }
             if (!reveal) DrawWager(stake);
             else if (open)
             {
@@ -107,7 +120,8 @@ namespace Tideway
             const float x = 1190;
             Icon(_root, Mark.Wheel, x - 3, 148, 56, Gold);
             Label(_root, $"조타권   {_run.Helms}개", x + 67, 147, 250, 60, 28, Paper, Left, Face.Bold);
-            Label(_root, _run.Helms > 0 ? "합이 한 칸 빗나가면 구제" : "다음 항구에서 충전",
+            Label(_root, _run.Showdown ? (_run.DoubleReady ? "더블   ·   1회 가능" : "더블   ·   사용 완료") :
+                _run.Helms > 0 ? "합이 한 칸 빗나가면 구제" : "다음 항구에서 충전",
                 x, 209, 325, 44, 20, Fog, Left);
             Line(_root, x, 263, 302);
             int slot = 0;
@@ -137,7 +151,7 @@ namespace Tideway
         private void DrawBand(Band band, int stake, bool reveal)
         {
             int i = (int)band;
-            bool selected = _band == band;
+            bool selected = _picked && _band == band;
             bool answer = reveal && !_rolling && Odds.Of(_run.Sum) == band;
             var tint = Accents[i];
             var card = Node(_root, "Prediction", 113 + i * 464, 481, 446, 189);
@@ -156,9 +170,9 @@ namespace Tideway
             Line(card, 30, 86, 386, Alpha(outline, .52f));
             int hits = Odds.Hits(_run.Red, band);
             Label(card, Percent(hits), 31, 94, 186, 53, 33, Paper, Left, Face.Bold);
-            Label(card, $"+{_run.Gain(band, stake)}칩", 225, 94, 188, 53, 30, Gold, Right, Face.Bold);
+            Label(card, $"+{(selected && reveal ? _run.WinAmount : _run.Gain(band, stake))}칩", 225, 94, 188, 53, 30, Gold, Right, Face.Bold);
             // 막대 전체가 36가지다. 진한 부분은 바로 적중, 금색은 조타로 살릴 수 있는 경우다.
-            int covered = hits + (_run.Helms > 0 ? Odds.Saves(_run.Red, band) : 0);
+            int covered = hits + (_run.Helms > 0 && !(reveal && (_run.Switched || _run.Doubled)) ? Odds.Saves(_run.Red, band) : 0);
             Panel(card, 32, 141, 382, 7, C(0x001C24));
             Panel(card, 32, 141, 382 * covered / 36f, 7, Alpha(Gold, .5f));
             Panel(card, 32, 141, 382 * hits / 36f, 7, tint);
@@ -166,7 +180,7 @@ namespace Tideway
                 covered > hits ? Pale : Fog, Left, Face.Bold);
             Label(card, answer && !selected ? "결과" : selected ? "선택" : "적중 시", 326, 149, 87, 32,
                 17, selected ? Gold : answer ? Mint : Fog, Right, Face.Bold);
-            if (!reveal) Bind(card, "choice" + i, () => { _band = band; Redraw(); });
+            if (!reveal) Bind(card, "choice" + i, () => { _band = band; _picked = true; Redraw(); });
         }
 
         private void DrawWager(int stake)
@@ -189,11 +203,11 @@ namespace Tideway
                 Label(chip, amount.ToString(), 5, 5, 84, 79, 28, active ? Paper : Fog, Mid, Face.Bold);
                 if (active) Bind(chip, "stake" + i, () => { _stakeIndex = slot; Redraw(); });
             }
-            Label(_root, $"{Bands[(int)_band]}   ·   {stake}칩 베팅", 550, 695, 430, 49, 25, Paper, Mid, Face.Bold);
-            Label(_root, $"적중  {After(_run.Gain(_band, stake))}     /     실패  {After(-_run.Cost(stake))}",
+            Label(_root, !_picked ? "위 세 구간 중 하나를 선택" : $"{Bands[(int)_band]}   ·   {stake}칩 베팅", 550, 695, 430, 49, 25, Paper, Mid, Face.Bold);
+            Label(_root, !_picked ? "썰물 3~9   /   등대 10~11   /   밀물 12~18" : $"적중  {After(_run.Gain(_band, stake))}     /     실패  {After(-_run.Cost(stake))}",
                 540, 743, 450, 42, 21, Pale);
             ActionButton(_root, "primary", "주사위 굴리기", 1025, 703, 440, 79, Roll, Tone.Gold, 27, Mark.Play,
-                true, false);
+                _picked, false);
         }
     }
 }

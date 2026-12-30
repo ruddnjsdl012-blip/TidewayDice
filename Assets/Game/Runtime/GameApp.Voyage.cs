@@ -22,20 +22,22 @@ namespace Tideway
             Line(_root, x + 25, 442, 118, Brass);
             Line(_root, x + w - 143, 442, 118, Brass);
             Label(_root, "달 빛    항 로", x, 412, w, 52, 29, Paper, Mid, Face.Bold);
-            Label(_root, "빨간 눈을 읽고 세 항구를 통과하세요.", x - 1, 471, w, 46, 23, Pale);
+            Label(_root, "마지막 한 알. 구간을 바꿀까, 두 배로 걸까?", x - 1, 471, w, 46, 23, Pale);
 
             bool resume = _book.pending != null;
-            float top = resume ? 529 : 551;
+            const float top = 541;
             if (resume)
             {
-                ActionButton(_root, "primary", "이어서 항해", x + 55, top, 460, 79, Resume, Tone.Gold, 28, Mark.Arrow);
-                ActionButton(_root, "fresh", "새 항해", x + 55, top + 94, 222, 63, () => RequestNew(false), Tone.Dark, 23);
-                ActionButton(_root, "daily", "오늘의 항해", x + 293, top + 94, 222, 63, () => RequestNew(true), Tone.Dark, 23);
+                ActionButton(_root, "primary", "이어서 항해", x + 35, top, 500, 78, Resume, Tone.Gold, 28, Mark.Arrow);
+                ActionButton(_root, "duel", "새 승부", x + 35, top + 94, 156, 63, () => RequestNew(false, true), Tone.Aqua, 22);
+                ActionButton(_root, "fresh", "일반 항해", x + 207, top + 94, 156, 63, () => RequestNew(false), Tone.Dark, 21);
+                ActionButton(_root, "daily", "오늘의 항해", x + 379, top + 94, 156, 63, () => RequestNew(true), Tone.Dark, 21);
             }
             else
             {
-                ActionButton(_root, "primary", "새 항해", x + 55, top, 460, 79, () => RequestNew(false), Tone.Gold, 29, Mark.Arrow);
-                ActionButton(_root, "daily", "오늘의 항해", x + 55, top + 95, 460, 63, () => RequestNew(true), Tone.Dark, 23, Mark.Sun);
+                ActionButton(_root, "duel", "승부 항해", x + 55, top, 460, 79, () => RequestNew(false, true), Tone.Gold, 29, Mark.Play);
+                ActionButton(_root, "primary", "일반 항해", x + 55, top + 94, 222, 63, () => RequestNew(false), Tone.Dark, 22);
+                ActionButton(_root, "daily", "오늘의 항해", x + 293, top + 94, 222, 63, () => RequestNew(true), Tone.Dark, 22, Mark.Sun);
             }
             ActionButton(_root, "rules", "게임 방법", x + 55, top + 174, 222, 53, () => Show(Overlay.Rules), Tone.Quiet, 20, Mark.Info);
             ActionButton(_root, "log", "항해 일지", x + 293, top + 174, 222, 53, () => Show(Overlay.Log), Tone.Quiet, 20, Mark.Log);
@@ -43,7 +45,7 @@ namespace Tideway
             Label(_root, _book.Recovered ? "일부 기록이 손상되어 복구 가능한 항해만 불러왔습니다." :
                 "가상 칩 전용     /     구매 및 환전 불가", 98, 824, 650, 39, 17, Fog, Left);
             Label(_root, _book.wins > 0 ? $"최고 기록   {_book.best}점      ·      완주   {_book.wins}회" :
-                "T I D E W A Y     /     V O L .   0 1", 918, 822, 616, 42, 18, Gold, Right, Face.Bold);
+                "T I D E W A Y     /     V O L .   0 2", 918, 822, 616, 42, 18, Gold, Right, Face.Bold);
         }
 
         private void TopBar()
@@ -80,7 +82,7 @@ namespace Tideway
             Line(_root, 0, 808, 1600, Alpha(Brass, .49f));
             Icon(_root, Mark.Diamond, 68, 844, 16, Brass);
             Label(_root, note, 100, 828, 1090, 49, 19, Pale, Left);
-            string id = _run.Daily ? "오늘의 항해   /   " : "항해 번호   /   ";
+            string id = _run.Showdown ? "승부 항해   /   " : _run.Daily ? "오늘의 항해   /   " : "항해 번호   /   ";
             Label(_root, id + _run.Seed, 1120, 828, 411, 49, 19, Gold, Right, Face.Bold);
         }
 

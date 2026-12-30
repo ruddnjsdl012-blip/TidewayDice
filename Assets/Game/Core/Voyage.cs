@@ -9,14 +9,15 @@ namespace Tideway.Core
         public int version;
         public int seed;
         public bool daily;
+        public bool showdown;
         public List<int> orders = new List<int>();
     }
 
     public readonly struct Turn
     {
         public readonly int Red, Left, Right, Stake, PortIndex, Number, Change, Balance, Correction;
-        public readonly Band Guess;
-        public readonly bool Outer;
+        public readonly Band Guess, OriginalGuess;
+        public readonly bool Outer, Doubled, Switched;
 
         public int Sum => Red + Left + Right;
         public bool Won => Odds.Of(Sum + Correction) == Guess;
@@ -30,6 +31,9 @@ namespace Tideway.Core
             Left = run.Left;
             Right = run.Right;
             Guess = run.Guess;
+            OriginalGuess = run.OriginalGuess;
+            Doubled = run.Doubled;
+            Switched = run.Switched;
             Stake = run.Stake;
             Correction = correction;
             Change = change;
@@ -47,6 +51,13 @@ namespace Tideway.Core
         public TableRules Rules { get; }
         public int Seed { get; }
         public bool Daily { get; }
+        public bool Showdown { get; }
+        public bool DoubleReady { get; private set; }
+        public bool Doubled { get; private set; }
+        public bool Switched => OriginalGuess != Guess;
+        public Band OriginalGuess { get; private set; }
+        public int WinAmount => Gain(Guess, Stake) * (Doubled ? 2 : 1);
+        public int LossAmount => Cost(Stake) * (Doubled ? 2 : 1);
         public Phase Phase { get; private set; }
         public int PortIndex { get; private set; }
         public Port Port => Rules.ports[PortIndex];
@@ -63,7 +74,7 @@ namespace Tideway.Core
         public int Left { get; private set; }
         public int Right { get; private set; }
         public int Sum => Red + Left + Right;
-        public int Correction => Phase == Phase.Reveal && Helms > 0 ? Odds.Correction(Guess, Sum) : 0;
+        public int Correction => Phase == Phase.Reveal && !Switched && !Doubled && Helms > 0 ? Odds.Correction(Guess, Sum) : 0;
         public int Stake { get; private set; }
         public Band Guess { get; private set; }
         public bool Hit => Phase == Phase.Reveal && Odds.Of(Sum) == Guess;
@@ -72,12 +83,13 @@ namespace Tideway.Core
         public IReadOnlyList<Turn> Turns => _turns;
         public int OrderCount => _orders.Count;
 
-        public Voyage(TableRules rules, int seed, bool daily = false)
+        public Voyage(TableRules rules, int seed, bool daily = false, bool showdown = false)
         {
             Rules = rules ?? throw new ArgumentNullException(nameof(rules));
             Rules.Validate();
             Seed = seed;
             Daily = daily;
+            Showdown = showdown;
             Chips = rules.start;
             Phase = Phase.Chart;
             _dice = new Dice(seed);
@@ -104,6 +116,7 @@ namespace Tideway.Core
             Used = 0;
             Helms = Rules.helm + (Has(Gear.Rudder) ? 1 : 0);
             NetReady = Has(Gear.Net);
+            DoubleReady = Showdown;
             _orders.Add(outer ? 2 : 1);
             Proceed();
         }
@@ -115,12 +128,77 @@ namespace Tideway.Core
             if ((uint)guess >= 3 || index < 0 || stake > Chips)
                 throw new ArgumentException("선택할 수 없는 구간이나 판돈입니다.");
 
-            Guess = guess;
+            OriginalGuess = Guess = guess;
             Stake = stake;
             Left = _dice.Roll();
+            _orders.Add(10 + 3 * (int)guess + index);
+
+            // 승부에서만 마지막 눈을 보류한다. 선택지가 없으면 중간 화면을 건너뛴다.
+            if (Showdown)
+            {
+                Phase = Phase.Fork;
+                if (CanDouble || CanSwitch(Band.Ebb) || CanSwitch(Band.Beacon) || CanSwitch(Band.Flood))
+                    return;
+            }
+            Reveal();
+        }
+
+        // 이미 드러난 두 눈을 고정하고 가능한 마지막 눈 여섯 개만 센다.
+        public int HitsFor(Band band)
+        {
+            int count = 0;
+            for (int face = 1; face <= 6; face++)
+                if (Odds.Of(Red + Left + face) == band) count++;
+            return count;
+        }
+
+        public int SavesFor(Band band)
+        {
+            int count = 0;
+            for (int face = 1; face <= 6; face++)
+                if (Odds.Correction(band, Red + Left + face) != 0) count++;
+            return count;
+        }
+
+        public bool CanSwitch(Band band) => Phase == Phase.Fork && Helms > 0 &&
+            (uint)band < 3 && HitsFor(band) >= HitsFor(OriginalGuess) + 2;
+
+        public bool CanDouble
+        {
+            get
+            {
+                if (Phase != Phase.Fork || !DoubleReady || Chips < 2 * Stake) return false;
+                int hits = HitsFor(OriginalGuess);
+                return hits >= 2 && hits <= 5;
+            }
+        }
+
+        public void Finish(Band band, bool doubleDown = false)
+        {
+            Require(Phase.Fork);
+            // 유효성 확인이 끝나기 전에는 조타권, 배수권, 난수와 명령을 바꾸지 않는다.
+            if (doubleDown)
+            {
+                if (band != OriginalGuess || !CanDouble)
+                    throw new InvalidOperationException("현재 구간의 더블 조건을 확인하세요.");
+                DoubleReady = false;
+                Doubled = true;
+            }
+            else if (band != OriginalGuess)
+            {
+                if (!CanSwitch(band))
+                    throw new InvalidOperationException("조타권이 있고 적중할 눈이 두 개 이상 늘어날 때만 전환할 수 있습니다.");
+                Helms--;
+                Guess = band;
+            }
+            _orders.Add(doubleDown ? 43 : 40 + (int)band);
+            Reveal();
+        }
+
+        private void Reveal()
+        {
             Right = _dice.Roll();
             Phase = Phase.Reveal;
-            _orders.Add(10 + 3 * (int)guess + index);
         }
 
         public Turn Settle(bool steer)
@@ -129,7 +207,7 @@ namespace Tideway.Core
             if (steer && Correction == 0)
                 throw new InvalidOperationException("한 칸 차이일 때만 조타할 수 있습니다.");
 
-            int change = (Hit || steer) ? Gain(Guess, Stake) : -Cost(Stake);
+            int change = (Hit || steer) ? WinAmount : -LossAmount;
             var turn = new Turn(this, steer ? Correction : 0, change);
             if (steer) Helms--;
             if (!turn.Won) NetReady = false;
@@ -158,6 +236,8 @@ namespace Tideway.Core
             {
                 Red = _dice.Roll();
                 Left = Right = 0;
+                Doubled = false;
+                OriginalGuess = Guess;
                 Phase = Phase.Bet;
             }
         }
@@ -183,16 +263,16 @@ namespace Tideway.Core
 
         public Logbook Save() => new Logbook
         {
-            version = Rules.revision, seed = Seed, daily = Daily, orders = new List<int>(_orders)
+            version = Rules.revision, seed = Seed, daily = Daily, showdown = Showdown, orders = new List<int>(_orders)
         };
 
         // 잔액과 주사위를 로드하지 않고 명령을 재생해 저장 직전의 합법적인 상태를 복원한다.
         public static Voyage Restore(TableRules rules, Logbook log)
         {
-            if (log == null || log.version != rules.revision || log.orders == null || log.orders.Count > 125)
+            if (log == null || log.version != rules.revision || log.orders == null || log.orders.Count > (log.showdown ? 185 : 125))
                 throw new ArgumentException("저장 형식 또는 밸런스 버전이 다릅니다.");
 
-            var run = new Voyage(rules, log.seed, log.daily);
+            var run = new Voyage(rules, log.seed, log.daily, log.showdown);
             foreach (int order in log.orders)
             {
                 if (order == 1 || order == 2) run.Chart(order == 2);
@@ -200,6 +280,8 @@ namespace Tideway.Core
                     run.Roll((Band)((order - 10) / 3), rules.stakes[(order - 10) % 3]);
                 else if (order == 20 || order == 21) run.Settle(order == 21);
                 else if (order >= 30 && order <= 33) run.Install((Gear)(order - 30));
+                else if (log.showdown && order >= 40 && order <= 42) run.Finish((Band)(order - 40));
+                else if (log.showdown && order == 43) run.Finish(run.OriginalGuess, true);
                 else throw new ArgumentException("읽을 수 없는 항해 명령입니다.");
             }
             return run;

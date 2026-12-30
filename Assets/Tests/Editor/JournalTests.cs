@@ -131,6 +131,61 @@ namespace Tideway.Tests
         }
 
         [Test]
+        public void PendingForkKeepsClassicCsvUntilJourneyFinishes()
+        {
+            const string header = "revision,run,seed,daily,arrived,rating,port,outer,roll,red,left,right,band,stake,hitCases,adjust,delta,balance\n";
+            Assert.AreEqual(header, _journal.BuildCsv(_rules));
+            AddPassage(7);
+            string classic = _journal.BuildCsv(_rules);
+            StringAssert.StartsWith(header, classic);
+
+            var run = new Voyage(_rules, 287054, false, true);
+            run.Chart(false);
+            run.Roll(Band.Ebb, 20);
+            Assert.AreEqual(Phase.Fork, run.Phase);
+            _journal.Checkpoint(run);
+            var restored = RoundTrip();
+            Assert.AreEqual(classic, restored.BuildCsv(_rules));
+            var pending = Voyage.Restore(_rules, restored.pending);
+            Assert.IsTrue(pending.Showdown);
+            Assert.AreEqual(Phase.Fork, pending.Phase);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MixedCsvSeparatesStartingBandAndBaseStakeFromFinalDecision(bool doubleDown)
+        {
+            AddPassage(7);
+            var run = new Voyage(_rules, 287054, false, true);
+            run.Chart(false);
+            run.Roll(doubleDown ? Band.Beacon : Band.Ebb, 20);
+            run.Finish(doubleDown ? Band.Beacon : Band.Flood, doubleDown);
+            run.Settle(false);
+            for (int i = 0; i < 64 && !run.Finished; ++i)
+            {
+                switch (run.Phase)
+                {
+                    case Phase.Chart: run.Chart(false); break;
+                    case Phase.Bet: run.Roll(Band.Ebb, 5); break;
+                    case Phase.Fork: run.Finish(run.Guess, false); break;
+                    case Phase.Reveal: run.Settle(false); break;
+                    case Phase.Outfit: run.Install(run.Has(Gear.Net) ? Gear.Rudder : Gear.Net); break;
+                }
+            }
+            Assert.IsTrue(run.Finished);
+            _journal.Checkpoint(run);
+            var restored = RoundTrip();
+            Assert.IsFalse(restored.Recovered);
+            var rows = restored.BuildCsv(_rules).TrimEnd().Split('\n');
+            StringAssert.EndsWith(",mode,initialBand,doubled,switched", rows[0]);
+            StringAssert.EndsWith(doubleDown
+                ? ",Beacon,20,11,0,-40,20,Showdown,Beacon,True,False"
+                : ",Flood,20,10,0,20,80,Showdown,Ebb,False,True", rows[1]);
+            StringAssert.EndsWith(",Classic,Ebb,False,False", rows[rows.Length - 1]);
+            foreach (string line in rows) Assert.AreEqual(22, line.Split(',').Length);
+        }
+
+        [Test]
         public void TemporaryPracticeDoesNotConsumeRegularCheckpoint()
         {
             _journal.Checkpoint(AtReveal());

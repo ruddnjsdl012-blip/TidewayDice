@@ -134,7 +134,7 @@ try {
     await capture('05-journal')
     await open(false)
     await capture('06-home')
-    await click(337, 585)
+    await click(236, 665)
     await expectView('Chart', 60)
     await click(465, 615)
     await expectView('Bet', 60)
