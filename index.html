@@ -102,11 +102,12 @@ footer{height:var(--deck);font-size:clamp(12px,1.04vw,16px);color:#bfd5d0}
         <span>Tideway Dice</span>
       </div>
       <nav aria-label="항해 모드">
-        <a id="play" href="?">자유 항해</a>
-        <a id="practice" href="?practice=1">연습 항해</a>
+        <a id="play" href="?">출항</a>
+        <a id="duel" href="?practice=2">승부 연습</a>
+        <a id="practice" href="?practice=1">기본 연습</a>
       </nav>
       <div class="actions">
-        <a href="https://github.com/ruddnjsdl012-blip/TidewayDice/blob/main/Docs/TidewayDice-Portfolio.pdf" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/ruddnjsdl012-blip/TidewayDice/blob/main/Docs/SHOWDOWN.md" target="_blank" rel="noopener noreferrer">
           <span>제작 노트</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
         </a>
@@ -137,7 +138,7 @@ footer{height:var(--deck);font-size:clamp(12px,1.04vw,16px);color:#bfd5d0}
       </div>
       <a class="desktop" href="https://github.com/ruddnjsdl012-blip/TidewayDice/releases/download/v1.0.0/TidewayDice-v1.0.0-Windows-x64.zip" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M5 8l5 5 5-5M3 13v4h14v-4"/></svg>
-        Windows 버전
+        Windows 초판
       </a>
     </footer>
     <div id="portrait">가로로 돌리면 더 크게 플레이할 수 있어요.</div>
@@ -337,12 +338,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <script>(() => {
   'use strict'
   const el = id => document.getElementById(id)
-  const practice = new URLSearchParams(location.search).get('practice') === '1'
+  const tutorial = new URLSearchParams(location.search).get('practice')
+  const practice = tutorial === '1' || tutorial === '2'
   const canvas = el('table')
   const frame = el('frame')
   const keys = ['F1', 'ArrowLeft', 'ArrowRight', ' ']
   const lookup = {
-    Home: '새 항해에서 시작하세요. 처음이라면 연습 항해로 한 판을 먼저 익힐 수 있어요.',
+    Home: '승부 항해는 마지막 눈 앞에서 한 번 더 선택합니다. 기존 방식은 일반 항해로 즐기세요.',
     Chart: '내항의 목표가 더 낮아요. 외항은 적중할 때마다 3칩을 더 줍니다.',
     Bet: '숫자 1·2·3으로 구간, 좌우 키로 판돈을 고르고 Space로 굴리세요.',
     Rolling: '빨간 눈까지 포함한 세 주사위의 합으로 판정합니다.',
@@ -360,11 +362,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     '',
     '등대에 20칩이 선택됐어요. 주사위를 굴려 합이 10이나 11인지 확인하세요.',
     '시연을 따라 하려면 등대와 20칩을 누른 뒤 주사위를 굴리세요.',
-    '그대로 정산하면 40칩, 조타하면 100칩이 됩니다. 조타로 첫 항구를 통과해 보세요.'
+    '그대로 정산하면 40칩, 조타하면 100칩이 됩니다. 조타로 첫 항구를 통과해 보세요.',
+    '카드를 고르면 마지막 주사위를 굴립니다. 전환과 더블을 고른 판은 조타할 수 없어요.',
+    '결과를 자동으로 정산합니다. 다음 판에서 구간을 다시 고르세요.',
+    '빨간 눈을 보고 세 눈의 합을 예측하세요. 먼저 구간 하나를 고른 뒤 판돈을 정합니다.',
+    '합을 한 칸 바꿔 살릴 수 있습니다. 조타하려면 R, 그대로 정산하려면 Space를 누르세요.'
   ]
-  el(practice ? 'practice' : 'play').setAttribute('aria-current', 'page')
+  el(tutorial === '2' ? 'duel' : practice ? 'practice' : 'play').setAttribute('aria-current', 'page')
   if (practice) {
-    el('message').textContent = '조타권으로 첫 항구를 통과해 보세요.'
+    el('message').textContent = tutorial === '2' ? '마지막 한 알, 어디에 걸까요?' : '조타권으로 첫 항구를 통과해 보세요.'
     el('hint').textContent = '연습 기록은 자유 항해와 분리되며, 새로고침하면 초기화됩니다.'
   }
   el('retry').addEventListener('click', () => location.reload())
@@ -388,7 +394,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   let highest = 0
   window.addEventListener('tideway:screen', event => {
     const data = event.detail
-    const hint = (data.view === 'Bet' || data.view === 'Reveal') && hints[data.hint]
+    const hint = (data.view === 'Bet' || data.view === 'Reveal' || data.view === 'Fork') && hints[data.hint]
     el('hint').textContent = hint || lookup[data.view] || '세 항구를 차례로 지나면 완주합니다.'
     if (practice && !hint) {
       el('hint').textContent = '연습 · 기록은 새로고침 시 초기화됩니다. ' + el('hint').textContent
@@ -420,7 +426,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   async function urlFor(name, mime) {
     const source = document.querySelector('script[data-build="' + name + '"]')
-    if (!source) return files[name]
+    if (!source) return files[name] + '?v=1.2.0'
     const encoded = source.textContent.trim()
     const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) :
       Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
@@ -446,7 +452,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       dataUrl: await urlFor('data', 'application/octet-stream'),
       frameworkUrl: await urlFor('framework', 'text/javascript'),
       codeUrl: await urlFor('wasm', 'application/wasm'),
-      companyName: 'Tideway', productName: 'Tideway Dice', productVersion: '1.1.0',
+      companyName: 'Tideway', productName: 'Tideway Dice', productVersion: '1.2.0',
       streamingAssetsUrl: 'StreamingAssets', devicePixelRatio: ratio, autoSyncPersistentDataPath: true,
       showBanner: (message, type) => {
         if (type === 'error') fail(message)
